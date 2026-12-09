@@ -15,5 +15,3 @@ services:
         sync: false
       - key: MAKE_READ_URL         # Make scenario 2: reads the sheet back after a restart
         sync: false
-      - key: TZ                    # request timestamps and dates in Polish time, not UTC
-        value: Europe/Warsaw

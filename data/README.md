@@ -11,7 +11,7 @@ Each file may be replaced by an Excel file with the same name (`students.xlsx`,
 | ids | Who | Where they come from |
 |---|---|---|
 | 1–8 | Maya, Jonas, Aisha, Tomasz, Lena, Kofi, Sofia, Ravi | The partners in our Excel "brainbae_session_requests". Their `can_help` covers every subject they were asked for there. |
-| 9–24 | Sara, Nina, Julia, Emma, Leon, Ben, Zuzanna, Ola, Marta, Lukas, Iga, Hannah, Chloe, Wiktor, Oskar, Mateo | The requesters in the same Excel. Year and field come from one of their rows; names that appear with different years or fields are listed on the `/check` page. |
+| 9–24 | Sara, Nina, Julia, Emma, Leon, Ben, Zuzanna, Ola, Marta, Lukas, Iga, Hannah, Chloe, Wiktor, Oskar, Mateo | The requesters in the same Excel, with the year and field of their profile. |
 | 25–30 | Zofia, Oliver, Daniel, Mei, Anna, Yusuf | Extra profiles to reach about 30 students (our v0.5 goal) and to cover Ukrainian, the one quiz language nobody from the Excel speaks. |
 
 The Excel has only names, year, field and subjects. We filled in availability,
@@ -27,9 +27,33 @@ The first 11 columns are the columns of our Excel; R001–R034 were copied from 
 - The `status` of past requests is used in matching: partners who declined many
   requests lose up to 10 points.
 
-The `/check` page lists what the data checks found, for example first names that
-appear with different years or fields (Ben, Emma, Julia, Leon, Lukas, Marta, Ola,
-Zuzanna). This comes from the AI-generated Excel; a student id column would fix it.
+### Data cleaning: repeated first names (done 9 December 2026)
+
+In the AI-generated Excel, 8 first names appeared with different years or fields
+(for example "Ben" in year 2 Economics, year 1 Management and year 3 Finance). The
+data checks on the `/check` page found this. We read them as different students with
+the same first name: the rows that match the student's profile in `students.csv` keep
+the name, and every other student got a first name of their own.
+
+| Request(s) | Year, field | Was | Now |
+|---|---|---|---|
+| R011 | 1, Management | Ben | Adam |
+| R024 | 3, Finance | Ben | Felix |
+| R004 | 3, Economics | Emma | Clara |
+| R027 | 2, Law | Emma | Ines |
+| R034 | 3, Law | Emma | Laura |
+| R021, R032 | 1, Management | Julia | Kasia |
+| R018 | 2, Data Science | Leon | Noah |
+| R016, R028 | 2, Management | Lukas | Piotr |
+| R022 | 1, Data Science | Lukas | Elias |
+| R029 | 3, Accounting | Marta | Natalia |
+| R010 | 3, Computer Science | Ola | Igor |
+| R031 | 3, Finance | Ola | Weronika |
+| R033 | 2, Accounting | Ola | Amira |
+| R023 | 2, Data Science | Zuzanna | Hugo |
+
+The same names were changed in the Google Sheet. Nothing else in these rows changed.
+Now every first name stands for one student; the data checks show no warning.
 
 ## test_profiles.csv – 5 test cases
 

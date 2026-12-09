@@ -42,8 +42,13 @@
     </li>
     <li class="card">
       <span class="step-no ai">2</span>
+      {% if ai_on %}
       <h3>Get your AI match</h3>
       <p>The AI suggests one student whose strengths fit your gaps, with a score and the reason.</p>
+      {% else %}
+      <h3>Get your match</h3>
+      <p>BrainBae scores every student on your answers – subjects, skill swap, time, language and style – and suggests the best one, with a score and the reason.</p>
+      {% endif %}
     </li>
     <li class="card">
       <span class="step-no human">3</span>
@@ -56,6 +61,6 @@
       <p>Every request is added as a new row to our Google Sheet by a Make scenario.</p>
     </li>
   </ol>
-  <p class="muted small">Blue = AI step · Orange = your decision (as in our process diagram). Video sessions, points and streaks come in the final version.</p>
+  <p class="muted small">Blue = {{ 'AI step' if ai_on else 'automatic step' }} · Orange = your decision (as in our process diagram). Video sessions, points and streaks come in the final version.</p>
 </section>
 {% endblock %}

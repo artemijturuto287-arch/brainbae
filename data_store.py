@@ -13,9 +13,9 @@ import csv
 import logging
 import re
 import threading
-from datetime import datetime
 from pathlib import Path
 
+from clock import now
 from options import LANGUAGES, REQUEST_STATUSES, STUDY_STYLES, SUBJECTS, TIMES
 
 log = logging.getLogger("brainbae.data")
@@ -178,7 +178,7 @@ def save_request(record):
         rows = load_requests()
         record = dict(record)
         record["request_id"] = _next_request_id(rows)
-        record["timestamp"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+        record["timestamp"] = now().strftime("%Y-%m-%d %H:%M")
         rows.append({k: str(v) for k, v in record.items()})
         _write_requests(rows)
     return record

@@ -69,6 +69,7 @@ in this folder (never committed):
 | `MAKE_READ_URL` | Make read-back webhook: after a restart, missing requests are added back from the sheet (`MAKE_SETUP.md`, step 7) |
 | `ANTHROPIC_API_KEY` | Turns on AI matching with Claude |
 | `BRAINBAE_MODEL` | Claude model (default `claude-opus-5-5`) |
+| `BRAINBAE_TIMEZONE` | Time zone for request times and allowed dates (default `Europe/Warsaw`, also on servers that run on UTC) |
 
 The footer of every page shows whether AI matching and Make are on.
 
@@ -97,8 +98,8 @@ To deploy it again (for example to another account):
    Shortcut: https://render.com/deploy?repo=https://github.com/artemijturuto287-arch/brainbae
 4. After the build, the app is at `https://<service name>.onrender.com`.
    It opens in a private window with no sign-in.
-5. Changed `render.yaml` (settings such as `TZ`)? Open the Blueprint in Render and click
-   **Manual sync**.
+5. Render does not deploy new commits on its own here: after a push, open the service and
+   click **Manual Deploy → Deploy latest commit** (or **Manual sync** in the Blueprint).
 
 Notes: the free plan sleeps after 15 minutes without visitors (the first visit then
 takes about a minute), and files written on the server are reset on each deploy or
@@ -120,6 +121,7 @@ no AI or Make. Use it when the server is not available.
 | `data_store.py` | Reads the CSV/Excel data, saves requests, data checks |
 | `automation.py` | Sends each new request to Make; reads the sheet back after a restart |
 | `local_env.py` | Reads settings from the local `.env` file |
+| `clock.py` | Polish time (Europe/Warsaw) for request times and dates, whatever the server's time zone |
 | `options.py` | Allowed values: subjects, times, languages, styles, lengths, time slots |
 | `check_matches.py` | The 5 test profiles (command line and `/check`) |
 | `export_demo.py` | Builds the static demo copy in `demo_site/` |

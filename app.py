@@ -20,7 +20,7 @@ import os
 import re
 import threading
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 from flask import Flask, jsonify, render_template, request
 
@@ -28,6 +28,7 @@ from local_env import load_env_file
 
 load_env_file()  # .env settings must be loaded before the modules below read them
 
+from clock import now, today
 from automation import fetch_sheet_requests, make_read_url, make_webhook_url, send_to_make
 from check_matches import run_checks
 from data_store import (add_missing_requests, data_checks, load_requests, load_students,
@@ -107,7 +108,7 @@ def restore_requests_from_sheet():
         if rows is None:
             return  # try again in a few minutes; the app keeps working meanwhile
         _sync["added"] = add_missing_requests(rows)
-        _sync["at"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+        _sync["at"] = now().strftime("%Y-%m-%d %H:%M")
         _sync["done"] = True
         log.info("Google Sheet has %d requests; added back %d: %s",
                  len(rows), len(_sync["added"]), ", ".join(_sync["added"]) or "none")
@@ -139,10 +140,10 @@ def match_page():
 
 @app.get("/request")
 def request_page():
-    today = date.today()
+    day = today()
     return render_template("request.html", slots=TIME_SLOTS, fields=FIELDS, years=YEARS,
-                           min_date=today.isoformat(),
-                           max_date=(today + timedelta(days=MAX_DAYS_AHEAD)).isoformat())
+                           min_date=day.isoformat(),
+                           max_date=(day + timedelta(days=MAX_DAYS_AHEAD)).isoformat())
 
 
 @app.get("/requests")
@@ -208,7 +209,7 @@ def api_request():
         problems.append("Choose a subject this partner can help you with.")
     try:
         session_date = date.fromisoformat(str(data.get("session_date", "")))
-        if not date.today() <= session_date <= date.today() + timedelta(days=MAX_DAYS_AHEAD):
+        if not today() <= session_date <= today() + timedelta(days=MAX_DAYS_AHEAD):
             problems.append(f"Pick a date between today and {MAX_DAYS_AHEAD} days from now.")
     except ValueError:
         session_date = None
