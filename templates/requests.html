@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}BrainBae – Session requests{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Session requests</h1>
+{% if demo_mode %}
+<p class="muted">All requests, newest first: our sample history (R001–R034) and the requests you send from this demo copy. Your requests are kept in this browser only; in the full app each new request is saved on the server and sent to Google Sheets by our Make scenario.</p>
+{% else %}
+<p class="muted">All requests from <code>data/session_requests.csv</code>, newest first: our sample history (R001–R034) and the requests sent from this app. Each new request is also sent to Google Sheets by the Make scenario.</p>
+{% endif %}
+
+<div class="stat-row">
+  <div class="stat card"><strong>{{ rows|length }}</strong><span>requests</span></div>
+  <div class="stat card"><strong>{{ counts['confirmed'] }}</strong><span>confirmed</span></div>
+  <div class="stat card"><strong>{{ counts['pending'] }}</strong><span>pending</span></div>
+  <div class="stat card"><strong>{{ counts['declined by partner'] }}</strong><span>declined</span></div>
+</div>
+
+<div class="card table-card">
+  <table class="table stack">
+    <thead>
+      <tr><th>ID</th><th>Sent</th><th>From</th><th>Partner</th><th>Subject</th><th class="num">Score</th><th>Session</th><th>Status</th></tr>
+    </thead>
+    <tbody id="request-rows">
+      {% for r in rows %}
+      <tr>
+        <td data-l="ID"><strong>{{ r.request_id }}</strong></td>
+        <td data-l="Sent" class="nowrap">{{ r.timestamp }}</td>
+        <td data-l="From">{{ r.requester_first_name }}<br><span class="muted small">year {{ r.requester_year }}, {{ r.requester_field }}</span></td>
+        <td data-l="Partner">{{ r.partner_first_name }}</td>
+        <td data-l="Subject">{{ r.subject }}</td>
+        <td data-l="Score" class="num">{{ r.match_score }}</td>
+        <td data-l="Session">
+          {% if r.session_date %}{{ r.session_date }}<br><span class="muted small">{{ [r.time_slot_1, r.time_slot_2, r.time_slot_3]|select|join(' / ') }}{% if r.session_length %} · {{ r.session_length }} min{% endif %}</span>
+          {% else %}<span class="muted">—</span>{% endif %}
+        </td>
+        <td data-l="Status"><span class="status-chip s-{{ r.status|replace(' ', '-') }}">{{ r.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted small">History rows R001–R034 come from our Excel "Part 2: version 0.5, AI generated data"; their time of day was not copied, so only the date is shown.</p>
+{% endblock %}

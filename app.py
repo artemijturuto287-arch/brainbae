@@ -1,0 +1,213 @@
+"""BrainBae version 0.5 - web server.
+
+Screens:
+  /          Start
+  /quiz      Quick quiz (5 questions)
+  /match     Suggested study partner (AI, or rules as a fallback)
+  /request   Session request: date + 1-3 time slots
+  /requests  All session requests (team history + new ones)
+  /check     Manual check: 5 test profiles + data checks
+
+API used by the screens:
+  POST /api/match     quiz answers -> best partner, score, reason
+  POST /api/request   session request -> saved to CSV + sent to Make
+
+Run:  python app.py   then open http://127.0.0.1:5050
+"""
+
+import logging
+import os
+import re
+from datetime import date, timedelta
+
+from flask import Flask, jsonify, render_template, request
+
+from local_env import load_env_file
+
+load_env_file()  # .env settings must be loaded before the modules below read them
+
+from automation import make_webhook_url, send_to_make
+from check_matches import run_checks
+from data_store import data_checks, load_requests, load_students, save_request, students_by_id
+from matcher import _ai_client, find_match, rule_score
+from options import (FIELDS, LANGUAGES, SESSION_LENGTHS, STUDY_STYLES, SUBJECTS, TIME_SLOTS,
+                     TIMES, YEARS)
+
+logging.basicConfig(level=logging.INFO)
+
+app = Flask(__name__)
+
+MAX_DAYS_AHEAD = 60
+NAME_RE = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿĀ-žА-яЁё' -]{1,40}$")
+
+
+def _pick_list(value, allowed):
+    """Keep only allowed values, in the allowed order, without duplicates."""
+    if not isinstance(value, list):
+        return []
+    chosen = {v for v in value if isinstance(v, str)}
+    return [a for a in allowed if a in chosen]
+
+
+def clean_quiz(data):
+    quiz = {
+        "need_help": _pick_list(data.get("need_help"), SUBJECTS),
+        "can_help": _pick_list(data.get("can_help"), SUBJECTS),
+        "availability": _pick_list(data.get("availability"), TIMES),
+        "languages": _pick_list(data.get("languages"), LANGUAGES),
+        "study_style": data.get("study_style") if data.get("study_style") in STUDY_STYLES else "",
+        "session_length": data.get("session_length") if data.get("session_length") in SESSION_LENGTHS else 0,
+    }
+    errors = []
+    if not quiz["need_help"]:
+        errors.append("Choose at least one subject you need help with.")
+    if not quiz["can_help"]:
+        errors.append("Choose at least one subject you can help with.")
+    if set(quiz["need_help"]) & set(quiz["can_help"]):
+        errors.append("A subject cannot be in both lists.")
+    if not quiz["availability"]:
+        errors.append("Choose when you can meet.")
+    if not quiz["languages"]:
+        errors.append("Choose at least one language.")
+    if not quiz["study_style"]:
+        errors.append("Choose a study style.")
+    if not quiz["session_length"]:
+        errors.append("Choose a session length.")
+    return quiz, errors
+
+
+# ----------------------------- screens -----------------------------------
+
+@app.context_processor
+def inject_status():
+    return {"ai_on": _ai_client() is not None, "make_on": bool(make_webhook_url()),
+            "demo_mode": app.config.get("DEMO_MODE", False)}
+
+
+@app.get("/")
+def start():
+    return render_template("start.html", student_count=len(load_students()))
+
+
+@app.get("/quiz")
+def quiz_page():
+    return render_template("quiz.html", subjects=SUBJECTS, times=TIMES, languages=LANGUAGES,
+                           styles=STUDY_STYLES, lengths=SESSION_LENGTHS)
+
+
+@app.get("/match")
+def match_page():
+    return render_template("match.html")
+
+
+@app.get("/request")
+def request_page():
+    today = date.today()
+    return render_template("request.html", slots=TIME_SLOTS, fields=FIELDS, years=YEARS,
+                           min_date=today.isoformat(),
+                           max_date=(today + timedelta(days=MAX_DAYS_AHEAD)).isoformat())
+
+
+@app.get("/requests")
+def requests_page():
+    rows = list(reversed(load_requests()))
+    counts = {"pending": 0, "confirmed": 0, "declined by partner": 0}
+    for r in rows:
+        if r.get("status") in counts:
+            counts[r["status"]] += 1
+    return render_template("requests.html", rows=rows, counts=counts)
+
+
+@app.get("/check")
+def check_page():
+    return render_template("check.html", results=run_checks(use_ai=False), findings=data_checks())
+
+
+# ------------------------------- API -------------------------------------
+
+@app.post("/api/match")
+def api_match():
+    data = request.get_json(silent=True) or {}
+    quiz, errors = clean_quiz(data)
+    if errors:
+        return jsonify(error=" ".join(errors)), 400
+    exclude = [i for i in data.get("exclude", []) if isinstance(i, int)]
+    return jsonify(match=find_match(quiz, exclude))
+
+
+@app.post("/api/request")
+def api_request():
+    data = request.get_json(silent=True) or {}
+    quiz, errors = clean_quiz(data.get("quiz") or {})
+    if errors:
+        return jsonify(error="Please take the quiz again: " + " ".join(errors)), 400
+
+    partner = students_by_id().get(data.get("partner_id"))
+    if partner is None:
+        return jsonify(error="Unknown study partner."), 404
+
+    name = str(data.get("first_name", "")).strip()
+    year = data.get("year")
+    field = data.get("field")
+    subject = data.get("subject")
+    slots = data.get("time_slots") if isinstance(data.get("time_slots"), list) else []
+    slots = [s for s in slots if s]
+
+    problems = []
+    if not NAME_RE.match(name):
+        problems.append("Enter your first name (letters only).")
+    if year not in YEARS:
+        problems.append("Choose your year of study.")
+    if field not in FIELDS:
+        problems.append("Choose your field of study.")
+    if subject not in partner["can_help"] or subject not in quiz["need_help"]:
+        problems.append("Choose a subject this partner can help you with.")
+    try:
+        session_date = date.fromisoformat(str(data.get("session_date", "")))
+        if not date.today() <= session_date <= date.today() + timedelta(days=MAX_DAYS_AHEAD):
+            problems.append(f"Pick a date between today and {MAX_DAYS_AHEAD} days from now.")
+    except ValueError:
+        session_date = None
+        problems.append("Pick a date for the session.")
+    if not 1 <= len(slots) <= 3 or any(s not in TIME_SLOTS for s in slots):
+        problems.append("Choose one to three time slots.")
+    elif len(set(slots)) != len(slots):
+        problems.append("Each time slot must be different.")
+    if problems:
+        return jsonify(error=" ".join(problems)), 400
+
+    rules = rule_score(quiz, partner)
+    try:
+        score = max(0, min(100, int(data.get("match_score"))))
+    except (TypeError, ValueError):
+        score = rules["score"]
+    shown = data.get("matches_shown")
+    shown = shown if isinstance(shown, int) and 1 <= shown <= 50 else 1
+    slots = sorted(slots)
+    shared_languages = rules["languages"] or quiz["languages"]
+
+    record = save_request({
+        "requester_first_name": name.title(),
+        "requester_year": year,
+        "requester_field": field,
+        "partner_id": partner["id"],
+        "partner_first_name": partner["first_name"],
+        "subject": subject,
+        "match_score": score,
+        "matches_shown_before_accept": shown,
+        "status": "pending",
+        "session_date": session_date.isoformat(),
+        "time_slot_1": slots[0],
+        "time_slot_2": slots[1] if len(slots) > 1 else "",
+        "time_slot_3": slots[2] if len(slots) > 2 else "",
+        "session_length": quiz["session_length"],
+        "language": shared_languages[0],
+        "matched_by": "ai" if data.get("matched_by") == "ai" else "rules",
+    })
+    make_status = send_to_make(record)
+    return jsonify(request=record, make=make_status)
+
+
+if __name__ == "__main__":
+    # Port 5050: on macOS port 5000 is often taken by AirPlay Receiver.
+    app.run(debug=True, port=int(os.environ.get("PORT", 5050)))

@@ -1,0 +1,15 @@
+# Render Blueprint: one free web service that runs BrainBae with gunicorn.
+# One worker process (several threads) because requests are written to one CSV file.
+services:
+  - type: web
+    name: brainbae
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60
+    healthCheckPath: /
+    envVars:
+      - key: MAKE_WEBHOOK_URL      # Make → Custom webhook address (see MAKE_SETUP.md)
+        sync: false
+      - key: ANTHROPIC_API_KEY     # optional: turns on AI matching
+        sync: false

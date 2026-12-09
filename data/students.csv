@@ -1,0 +1,31 @@
+id,first_name,year,field,can_help,need_help,availability,languages,study_style,session_length
+1,Maya,2,Finance,Accounting;Programming in Python;Finance,Statistics;English,Evenings;Weekends,English;Polish,Step-by-step explanations,60
+2,Jonas,3,Computer Science,Programming in Python;Statistics;Data Analysis,Marketing;Academic Writing,Afternoons;Evenings,English;German,Practice problems together,60
+3,Aisha,3,Economics,Microeconomics;Macroeconomics;Mathematics,Programming in Python;German,Mornings;Afternoons,English;French,Discussion and Q&A,60
+4,Tomasz,2,Accounting,Accounting;Mathematics;Finance,English;Academic Writing,Mornings;Evenings,Polish;English,Step-by-step explanations,90
+5,Lena,4,Psychology,Statistics;Academic Writing;English,Programming in Python;Finance,Afternoons;Weekends,English;German,Discussion and Q&A,60
+6,Kofi,3,Data Science,Programming in Python;Data Analysis;Statistics,Accounting;Business Law,Evenings;Weekends,English;French,Practice problems together,90
+7,Sofia,2,International Business,English;Marketing;Academic Writing,Statistics;Accounting,Mornings;Afternoons,English;Spanish;Italian,Discussion and Q&A,30
+8,Ravi,4,Economics,Microeconomics;Accounting;Macroeconomics,German;Marketing,Evenings,English,Visual: diagrams and whiteboard,60
+9,Sara,2,Data Science,Data Analysis;English,Statistics;Finance,Afternoons;Evenings,English;Polish,Practice problems together,60
+10,Nina,3,Economics,Marketing;German,Microeconomics;Statistics,Mornings;Evenings,German;English,Discussion and Q&A,60
+11,Julia,3,Finance,Finance;Marketing,Accounting;Programming in Python,Evenings;Weekends,Polish;English,Step-by-step explanations,60
+12,Emma,1,Law,Business Law;German,Statistics;Microeconomics;Programming in Python,Afternoons;Evenings,English;German,Visual: diagrams and whiteboard,60
+13,Leon,1,Psychology,Academic Writing;German,Programming in Python;Accounting;Statistics,Mornings;Weekends,German;English,Step-by-step explanations,30
+14,Ben,2,Economics,Management;English,Microeconomics;Academic Writing;Programming in Python,Afternoons;Evenings,English,Discussion and Q&A,60
+15,Zuzanna,3,Accounting,Accounting;Finance,Microeconomics;Statistics,Mornings;Afternoons,Polish;English,Practice problems together,90
+16,Ola,2,Psychology,Statistics;English,Accounting;Programming in Python,Evenings,Polish;English,Step-by-step explanations,60
+17,Marta,2,Finance,Finance;German,Programming in Python;Accounting,Mornings;Evenings,Polish;German,Practice problems together,60
+18,Lukas,2,Data Science,Data Analysis;Programming in Python,Accounting;Microeconomics,Evenings;Weekends,German;English,Visual: diagrams and whiteboard,60
+19,Iga,3,Economics,Marketing;Management,Microeconomics;Data Analysis,Afternoons,Polish;English,Discussion and Q&A,30
+20,Hannah,3,Management,Management;German,Programming in Python;Statistics,Mornings;Afternoons,German;English,Practice problems together,60
+21,Chloe,2,Data Science,Data Analysis;Statistics,Accounting;Business Law,Evenings,English;French,Step-by-step explanations,60
+22,Wiktor,1,Law,Business Law;English,Accounting;Finance,Weekends,Polish;English,Step-by-step explanations,90
+23,Oskar,2,Psychology,Statistics;Academic Writing,Accounting;Mathematics,Afternoons;Evenings,Polish;English,Visual: diagrams and whiteboard,60
+24,Mateo,2,Economics,Macroeconomics;English,Programming in Python;Data Analysis,Evenings;Weekends,Spanish;English,Practice problems together,60
+25,Zofia,1,Economics,English;German;Microeconomics,Mathematics;Accounting,Mornings,Polish;English;German,Discussion and Q&A,60
+26,Oliver,3,Computer Science,Programming in Python;Data Analysis;Mathematics,Marketing;Business Law,Afternoons,English,Practice problems together,60
+27,Daniel,2,Management,Management;Marketing;English,Statistics;Finance,Evenings,English;Ukrainian,Discussion and Q&A,30
+28,Mei,1,International Business,Macroeconomics;Microeconomics;Marketing,Accounting;Statistics,Afternoons;Weekends,English;Italian,Visual: diagrams and whiteboard,60
+29,Anna,4,Mathematics,Mathematics;Statistics;Data Analysis,Academic Writing;English,Mornings;Weekends,Polish;English;Ukrainian,Step-by-step explanations,90
+30,Yusuf,2,Law,Business Law;English,Finance;Accounting,Mornings;Afternoons,English;French,Discussion and Q&A,60

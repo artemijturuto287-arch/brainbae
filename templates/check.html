@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}BrainBae – Check the results{% endblock %}
+
+{% block content %}
+{% set passed = results|selectattr('ok')|list|length %}
+<h1 class="page-title">Check the results</h1>
+<p class="muted">Manual check from our building plan: for 5 test profiles (<code>data/test_profiles.csv</code>) we wrote down the partner we expect, and compare it with what BrainBae suggests. This page uses the rule-based matching, so the result is the same every time.</p>
+
+<div class="check-summary card {{ 'ok' if passed == results|length else 'bad' }}">
+  <strong>{{ passed }} of {{ results|length }}</strong> test profiles get the expected partner.
+</div>
+
+<div class="card table-card">
+  <table class="table stack">
+    <thead><tr><th>Test</th><th>Profile</th><th>Expected</th><th>Suggested</th><th class="num">Score</th><th>Result</th></tr></thead>
+    <tbody>
+    {% for r in results %}
+      <tr>
+        <td data-l="Test"><strong>{{ r.test_id }}</strong></td>
+        <td data-l="Profile">{{ r.description }}<br>
+          <span class="muted small">needs {{ r.quiz.need_help|join(', ') }} · helps {{ r.quiz.can_help|join(', ') }} · {{ r.quiz.availability|join(', ') }} · {{ r.quiz.languages|join(', ') }} · {{ r.quiz.study_style }} · {{ r.quiz.session_length }} min</span></td>
+        <td data-l="Expected">{{ r.expected }}</td>
+        <td data-l="Suggested">{{ r.got }}</td>
+        <td data-l="Score" class="num">{{ r.match.score if r.match else '—' }}</td>
+        <td data-l="Result">{% if r.ok %}<span class="status-chip s-confirmed">OK</span>{% else %}<span class="status-chip s-declined-by-partner">Different</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="section-title">Data checks</h2>
+<p class="muted">Automatic checks of <code>data/students.csv</code> and <code>data/session_requests.csv</code>. "The tool will always give you a result, even when it misreads a column" – these checks show where the data itself needs attention.</p>
+<ul class="findings">
+  {% for level, message in findings %}
+  <li class="finding {{ level }}"><span class="finding-tag">{{ 'Info' if level == 'info' else 'Check' }}</span>{{ message }}</li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,115 @@
+# BrainBae – version 0.5
+
+Peer-learning web app: BrainBae matches a university student who struggles in a
+subject with a student who is strong in it, so they can help each other for free
+(a skill barter).
+
+**Stack:** Python 3.9+ · Flask · HTML/CSS/JavaScript · Claude API (optional AI matching) ·
+Make + Google Sheets (automation).
+
+## What works in 0.5 (project 5.1, part 2)
+
+| Step | What it is in the app |
+|---|---|
+| 1. Prepare data | `data/students.csv` (30 profiles), `data/session_requests.csv` (R001–R034 from our Excel), `data/test_profiles.csv` (5 test cases). See `data/README.md`. |
+| 2. Connect the data | Every screen reads the data files: the quiz options, the matching (profiles + each partner's request history), the Requests page, the Check page. New requests are written back to `data/session_requests.csv`. |
+| 3. Automation | Each new request is sent to a Make webhook, and the Make scenario adds it as a row in the Google Sheet `brainbae_session_requests`. See `MAKE_SETUP.md`. |
+| 4. Check the results | `/check` page and `python check_matches.py`: 5 test profiles get the expected partner, plus automatic data checks. |
+
+### Screens
+
+1. **Start** (`/`) – what BrainBae does, how matching works.
+2. **Quick quiz** (`/quiz`) – 5 questions: subjects (need help / can help), study style,
+   time of day, languages, session length.
+3. **Match** (`/match`) – one suggested partner with a score (0–100), a one-sentence reason
+   and **Show another match**.
+4. **Session request** (`/request`) – subject, a date and 1–3 possible start times, plus
+   first name, year and field (nothing else is shared).
+5. **Requests** (`/requests`) – all requests, newest first, with totals.
+6. **Check** (`/check`) – test profiles and data checks.
+
+Out of scope (per the specification): login, video calls, tests, points, payments.
+
+### How matching works
+
+A shared language is required. Then each student gets a score out of 100:
+
+| Points | For |
+|---|---|
+| up to 50 | the share of your "need help" subjects this student can help with |
+| up to 20 | 10 per subject you can help them with (the barter) |
+| 10 | at least one shared time of day |
+| 10 | same study style |
+| 10 | same session length |
+| minus up to 10 | the share of past requests this student declined (from `session_requests.csv`) |
+
+With an `ANTHROPIC_API_KEY`, Claude picks the best of the top 8 candidates and writes
+the reason; without a key, or if the AI call fails, the top rule-based match is used.
+
+## Run it on your computer
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+Open http://127.0.0.1:5050 (port 5050 because macOS uses 5000 for AirPlay;
+change it with `PORT=8000 python app.py`).
+
+Optional settings: environment variables, or lines `NAME=value` in a file `.env`
+in this folder (never committed):
+
+| Variable | What it does |
+|---|---|
+| `MAKE_WEBHOOK_URL` | Make webhook address: turns on the Google Sheets automation (`MAKE_SETUP.md`) |
+| `ANTHROPIC_API_KEY` | Turns on AI matching with Claude |
+| `BRAINBAE_MODEL` | Claude model (default `claude-opus-5-5`) |
+
+The footer of every page shows whether AI matching and Make are on.
+
+## Check the results
+
+```bash
+python check_matches.py        # rules only: same result every time
+python check_matches.py --ai   # with the AI (needs ANTHROPIC_API_KEY)
+```
+
+Expected: `5 of 5 test profiles get the expected partner`, then the data checks.
+
+## Public link
+
+**Full app (recommended for the final demo):** deploy to Render, free plan.
+
+1. Put this folder in a GitHub repository (without `.venv`, see `.gitignore`).
+2. On render.com: **New → Blueprint**, choose the repository. Render reads `render.yaml`.
+3. Fill in `MAKE_WEBHOOK_URL` (and `ANTHROPIC_API_KEY` if you have one) → **Apply**.
+4. After the build, the app is at `https://brainbae-….onrender.com`.
+   It opens in a private window with no sign-in.
+
+Notes: the free plan sleeps after 15 minutes without visitors (the first visit then
+takes about a minute), and files written on the server are reset on each deploy or
+restart. That is why the Google Sheet, filled by Make, is the lasting record of requests.
+
+**Demo copy (no server):** `python export_demo.py` builds `demo_site/`, a static copy of
+the same screens. The matching rules run in the browser on the same data (tested on
+352 quizzes: identical results); requests stay in the visitor's browser, and there is
+no AI or Make. Use it when the server is not available.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `app.py` | Flask server: screens, `/api/match`, `/api/request` |
+| `matcher.py` | Rule-based scoring + AI choice with Claude |
+| `data_store.py` | Reads the CSV/Excel data, saves requests, data checks |
+| `automation.py` | Sends each new request to the Make webhook |
+| `local_env.py` | Reads settings from the local `.env` file |
+| `options.py` | Allowed values: subjects, times, languages, styles, lengths, time slots |
+| `check_matches.py` | The 5 test profiles (command line and `/check`) |
+| `export_demo.py` | Builds the static demo copy in `demo_site/` |
+| `templates/`, `static/` | Screens (HTML, CSS, JavaScript) |
+| `data/` | The data files (see `data/README.md`) |
+| `MAKE_SETUP.md` | Step-by-step Make + Google Sheets setup |
+| `render.yaml` | Deployment settings for Render |

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}BrainBae – Request a session{% endblock %}
+
+{% block content %}
+<div class="request-layout">
+  <form id="request-form" class="card request-card" novalidate>
+    <h1 class="page-title" id="title">Request a session</h1>
+
+    <fieldset>
+      <legend>Session</legend>
+      <label class="field">Subject
+        <select id="subject" required></select>
+      </label>
+      <label class="field">Date
+        <input type="date" id="date" min="{{ min_date }}" max="{{ max_date }}" required>
+      </label>
+      <div class="field">
+        <span id="slots-label">Possible start times (choose 1 to 3)</span>
+        <div class="slots" role="group" aria-labelledby="slots-label">
+          {% for i in range(3) %}
+          <select class="slot" aria-label="Time slot {{ i + 1 }}{{ ' (required)' if i == 0 else ' (optional)' }}">
+            <option value="">{{ 'Choose a time' if i == 0 else 'Optional' }}</option>
+            {% for s in slots %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+          </select>
+          {% endfor %}
+        </div>
+        <small class="muted" id="slot-hint"></small>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>About you</legend>
+      <label class="field">First name
+        <input type="text" id="first-name" maxlength="40" autocomplete="given-name" required>
+      </label>
+      <div class="field-row">
+        <label class="field">Year of study
+          <select id="year" required>
+            <option value="">Choose</option>
+            {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="field">Field of study
+          <select id="field" required>
+            <option value="">Choose</option>
+            {% for f in fields %}<option>{{ f }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <small class="muted" id="privacy"></small>
+    </fieldset>
+
+    <p class="form-error" id="error" role="alert" hidden></p>
+    <div class="match-actions">
+      <button type="submit" class="btn btn-primary btn-lg" id="send">Send request</button>
+      <a class="btn btn-outline btn-lg" href="{{ url_for('match_page') }}">Back to match</a>
+    </div>
+  </form>
+
+  <section class="card done-card" id="done" hidden>
+    <div class="done-icon" aria-hidden="true">✓</div>
+    <h1 class="page-title" id="done-title"></h1>
+    <dl class="summary" id="done-summary"></dl>
+    <p class="sync" id="sync"></p>
+    <div class="match-actions">
+      <a class="btn btn-primary" href="{{ url_for('requests_page') }}">See all requests</a>
+      <a class="btn btn-outline" href="{{ url_for('quiz_page') }}">Find another study buddy</a>
+    </div>
+  </section>
+
+  <aside class="card side-panel" id="partner-panel">
+    <h2>Your study buddy</h2>
+    <div class="mini-partner">
+      <div class="avatar small" id="avatar" aria-hidden="true"></div>
+      <div><strong id="who"></strong><br><span class="badge-green" id="score"></span></div>
+    </div>
+    <p class="muted small" id="partner-reason"></p>
+    <p class="muted small">{{ 'A request is a proposal: your partner confirms or declines it.' }}</p>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='request.js') }}"></script>
+{% endblock %}

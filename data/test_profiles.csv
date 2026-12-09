@@ -1,0 +1,6 @@
+test_id,description,need_help,can_help,availability,languages,study_style,session_length,expected_partner
+T1,Struggles with accounting; good at statistics,Accounting,Statistics,Evenings,English,Step-by-step explanations,60,Maya
+T2,Needs microeconomics; speaks German,Microeconomics,German,Evenings,English,Visual: diagrams and whiteboard,60,Ravi
+T3,Needs Python; strong in accounting; weekends only,Programming in Python,Accounting,Weekends,English,Practice problems together,90,Kofi
+T4,Needs statistics; only German-language sessions,Statistics,Programming in Python,Weekends,German,Discussion and Q&A,60,Lena
+T5,Needs English; Spanish speaker; short sessions,English,Statistics;Accounting,Mornings,Spanish,Discussion and Q&A,30,Sofia
