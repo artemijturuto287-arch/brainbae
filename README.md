@@ -4,6 +4,8 @@ Peer-learning web app: BrainBae matches a university student who struggles in a
 subject with a student who is strong in it, so they can help each other for free
 (a skill barter).
 
+**Live app:** https://brainbae.onrender.com · **Code:** https://github.com/artemijturuto287-arch/brainbae
+
 **Stack:** Python 3.9+ · Flask · HTML/CSS/JavaScript · Claude API (optional AI matching) ·
 Make + Google Sheets (automation).
 
@@ -80,7 +82,11 @@ Expected: `5 of 5 test profiles get the expected partner`, then the data checks.
 
 ## Public link
 
-**Full app (recommended for the final demo):** deploy to Render, free plan.
+**Full app:** https://brainbae.onrender.com (Render, free plan, Frankfurt). Tested on
+9 December 2026: 5 of 5 test profiles on the Check page, and one request with two time
+slots (R036) gave exactly one new row in the Google Sheet.
+
+To deploy it again (for example to another account):
 
 1. Put this folder in a GitHub repository (without `.venv`, see `.gitignore`).
 2. On render.com: **New → Blueprint**, choose the repository. Render reads `render.yaml`.
@@ -88,8 +94,10 @@ Expected: `5 of 5 test profiles get the expected partner`, then the data checks.
    under the service's **Environment**.)
 
    Shortcut: https://render.com/deploy?repo=https://github.com/artemijturuto287-arch/brainbae
-4. After the build, the app is at `https://brainbae-….onrender.com`.
+4. After the build, the app is at `https://<service name>.onrender.com`.
    It opens in a private window with no sign-in.
+5. Changed `render.yaml` (settings such as `TZ`)? Open the Blueprint in Render and click
+   **Manual sync**.
 
 Notes: the free plan sleeps after 15 minutes without visitors (the first visit then
 takes about a minute), and files written on the server are reset on each deploy or
