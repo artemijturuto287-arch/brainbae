@@ -11,7 +11,9 @@ services:
     startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60
     healthCheckPath: /
     envVars:
-      - key: MAKE_WEBHOOK_URL      # Make → Custom webhook address (see MAKE_SETUP.md)
+      - key: MAKE_WEBHOOK_URL      # Make scenario 1: adds each request to the Google Sheet
+        sync: false
+      - key: MAKE_READ_URL         # Make scenario 2: reads the sheet back after a restart
         sync: false
       - key: TZ                    # request timestamps and dates in Polish time, not UTC
         value: Europe/Warsaw

@@ -11,6 +11,7 @@ A title row above the header (as in our Excel export) is skipped.
 
 import csv
 import logging
+import re
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -161,6 +162,16 @@ def _next_request_id(rows):
     return f"R{(max(numbers) if numbers else 0) + 1:03d}"
 
 
+def _write_requests(rows):
+    """Write all requests to the CSV (also when the history came from an .xlsx file)."""
+    path = DATA_DIR / "session_requests.csv"
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=REQUEST_COLUMNS, extrasaction="ignore")
+        writer.writeheader()
+        for r in rows:
+            writer.writerow({c: r.get(c, "") for c in REQUEST_COLUMNS})
+
+
 def save_request(record):
     """Give the request the next id + a timestamp and append it to the CSV."""
     with _write_lock:
@@ -169,15 +180,31 @@ def save_request(record):
         record["request_id"] = _next_request_id(rows)
         record["timestamp"] = datetime.now().strftime("%Y-%m-%d %H:%M")
         rows.append({k: str(v) for k, v in record.items()})
-
-        # Write to the CSV (also when the history came from an .xlsx file).
-        path = DATA_DIR / "session_requests.csv"
-        with path.open("w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=REQUEST_COLUMNS, extrasaction="ignore")
-            writer.writeheader()
-            for r in rows:
-                writer.writerow({c: r.get(c, "") for c in REQUEST_COLUMNS})
+        _write_requests(rows)
     return record
+
+
+def add_missing_requests(sheet_rows):
+    """Add requests from the Google Sheet that the CSV does not have yet.
+
+    Used after a server restart: the CSV is then back to the GitHub version,
+    but the sheet (filled by Make) has every request. Existing rows are never
+    changed. Returns the ids that were added.
+    """
+    with _write_lock:
+        rows = load_requests()
+        known = {r.get("request_id") for r in rows}
+        added = []
+        for r in sheet_rows:
+            rid = r.get("request_id", "")
+            if re.fullmatch(r"R\d+", rid) and rid not in known:
+                rows.append({c: r.get(c, "") for c in REQUEST_COLUMNS})
+                known.add(rid)
+                added.append(rid)
+        if added:
+            rows.sort(key=lambda r: int(r["request_id"][1:]) if re.fullmatch(r"R\d+", r.get("request_id", "")) else 0)
+            _write_requests(rows)
+    return added
 
 
 # ---------------------------------------------------------------------------

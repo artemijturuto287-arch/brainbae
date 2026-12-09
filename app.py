@@ -18,7 +18,9 @@ Run:  python app.py   then open http://127.0.0.1:5050
 import logging
 import os
 import re
-from datetime import date, timedelta
+import threading
+import time
+from datetime import date, datetime, timedelta
 
 from flask import Flask, jsonify, render_template, request
 
@@ -26,14 +28,16 @@ from local_env import load_env_file
 
 load_env_file()  # .env settings must be loaded before the modules below read them
 
-from automation import make_webhook_url, send_to_make
+from automation import fetch_sheet_requests, make_read_url, make_webhook_url, send_to_make
 from check_matches import run_checks
-from data_store import data_checks, load_requests, load_students, save_request, students_by_id
+from data_store import (add_missing_requests, data_checks, load_requests, load_students,
+                        save_request, students_by_id)
 from matcher import _ai_client, find_match, rule_score
 from options import (FIELDS, LANGUAGES, SESSION_LENGTHS, STUDY_STYLES, SUBJECTS, TIME_SLOTS,
                      TIMES, YEARS)
 
 logging.basicConfig(level=logging.INFO)
+log = logging.getLogger("brainbae.app")
 
 app = Flask(__name__)
 
@@ -74,6 +78,39 @@ def clean_quiz(data):
     if not quiz["session_length"]:
         errors.append("Choose a session length.")
     return quiz, errors
+
+
+# ------------------- after a restart: restore from the sheet -------------
+# The free server resets data/ to the GitHub version when it restarts, but
+# the Google Sheet (filled by Make) keeps every request. Before the first page
+# after a start, the app adds the missing requests back, so request ids
+# continue (no second R037) and the Requests page shows everything.
+
+SYNC_RETRY_SECONDS = 120
+_sync_lock = threading.Lock()
+_sync = {"done": False, "last_try": None, "added": [], "at": None}
+
+
+@app.before_request
+def restore_requests_from_sheet():
+    if _sync["done"] or not make_read_url() or app.config.get("DEMO_MODE"):
+        return
+    if request.path.startswith("/static/"):
+        return
+    with _sync_lock:  # other requests wait here, so no new id is given out before the sync
+        now = time.monotonic()
+        if _sync["done"] or (_sync["last_try"] is not None
+                             and now - _sync["last_try"] < SYNC_RETRY_SECONDS):
+            return
+        _sync["last_try"] = now
+        rows = fetch_sheet_requests()
+        if rows is None:
+            return  # try again in a few minutes; the app keeps working meanwhile
+        _sync["added"] = add_missing_requests(rows)
+        _sync["at"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+        _sync["done"] = True
+        log.info("Google Sheet has %d requests; added back %d: %s",
+                 len(rows), len(_sync["added"]), ", ".join(_sync["added"]) or "none")
 
 
 # ----------------------------- screens -----------------------------------
@@ -120,7 +157,14 @@ def requests_page():
 
 @app.get("/check")
 def check_page():
-    return render_template("check.html", results=run_checks(use_ai=False), findings=data_checks())
+    findings = data_checks()
+    if _sync["done"]:
+        added = ", ".join(_sync["added"]) or "none were missing"
+        findings.insert(0, ("info", f"Requests checked against the Google Sheet at {_sync['at']} "
+                                    f"(after the server started); added back: {added}."))
+    elif make_read_url():
+        findings.insert(0, ("warn", "Could not read the Google Sheet yet; trying again in a few minutes."))
+    return render_template("check.html", results=run_checks(use_ai=False), findings=findings)
 
 
 # ------------------------------- API -------------------------------------

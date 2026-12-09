@@ -66,6 +66,7 @@ in this folder (never committed):
 | Variable | What it does |
 |---|---|
 | `MAKE_WEBHOOK_URL` | Make webhook address: turns on the Google Sheets automation (`MAKE_SETUP.md`) |
+| `MAKE_READ_URL` | Make read-back webhook: after a restart, missing requests are added back from the sheet (`MAKE_SETUP.md`, step 7) |
 | `ANTHROPIC_API_KEY` | Turns on AI matching with Claude |
 | `BRAINBAE_MODEL` | Claude model (default `claude-opus-5-5`) |
 
@@ -90,7 +91,7 @@ To deploy it again (for example to another account):
 
 1. Put this folder in a GitHub repository (without `.venv`, see `.gitignore`).
 2. On render.com: **New → Blueprint**, choose the repository. Render reads `render.yaml`.
-3. Fill in `MAKE_WEBHOOK_URL` → **Apply**. (AI matching: add `ANTHROPIC_API_KEY` later
+3. Fill in `MAKE_WEBHOOK_URL` and `MAKE_READ_URL` → **Apply**. (AI matching: add `ANTHROPIC_API_KEY` later
    under the service's **Environment**.)
 
    Shortcut: https://render.com/deploy?repo=https://github.com/artemijturuto287-arch/brainbae
@@ -101,7 +102,9 @@ To deploy it again (for example to another account):
 
 Notes: the free plan sleeps after 15 minutes without visitors (the first visit then
 takes about a minute), and files written on the server are reset on each deploy or
-restart. That is why the Google Sheet, filled by Make, is the lasting record of requests.
+restart. The Google Sheet, filled by Make, is the lasting record of requests: after each
+start the app reads it back (second Make scenario) and adds the missing requests, so
+ids continue and the Requests page shows everything.
 
 **Demo copy (no server):** `python export_demo.py` builds `demo_site/`, a static copy of
 the same screens. The matching rules run in the browser on the same data (tested on
@@ -115,7 +118,7 @@ no AI or Make. Use it when the server is not available.
 | `app.py` | Flask server: screens, `/api/match`, `/api/request` |
 | `matcher.py` | Rule-based scoring + AI choice with Claude |
 | `data_store.py` | Reads the CSV/Excel data, saves requests, data checks |
-| `automation.py` | Sends each new request to the Make webhook |
+| `automation.py` | Sends each new request to Make; reads the sheet back after a restart |
 | `local_env.py` | Reads settings from the local `.env` file |
 | `options.py` | Allowed values: subjects, times, languages, styles, lengths, time slots |
 | `check_matches.py` | The 5 test profiles (command line and `/check`) |

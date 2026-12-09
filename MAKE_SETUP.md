@@ -108,6 +108,35 @@ curl -X POST "$MAKE_WEBHOOK_URL" -H "Content-Type: application/json" -d '{
    `time_slot_1` and `time_slot_2`, and that `time_slot_3` is empty.
 4. In Make, open **History**: the run should be green with 1 operation per module.
 
+## 7. Second scenario: read the requests back after a restart
+
+The free Render server resets its files to the GitHub version when it restarts
+(after 15 minutes without visitors, or after a deploy). The Google Sheet keeps every
+request, so BrainBae asks the sheet for them once after each start and adds back the
+missing ones. Without this, request ids would start again (a second R037) and the
+Requests page would forget the new requests.
+
+Scenario **BrainBae – read requests from Google Sheets**, 4 modules in a row:
+
+| # | Module | Settings |
+|---|---|---|
+| 1 | Webhooks › Custom webhook | New webhook `BrainBae read requests` |
+| 2 | Google Sheets › Make an API Call | Same Google connection; URL `spreadsheets/<spreadsheet id>/values/A1:R2000`; Method `GET` |
+| 3 | JSON › Transform to JSON | Object: `{{2.body}}` |
+| 4 | Webhooks › Webhook response | Status `200`; Body: `{{3.json}}` |
+
+Switch it on (*Immediately as data arrives*) and give its address to BrainBae as
+`MAKE_READ_URL` (in `.env` locally, under **Environment** on Render).
+
+Test from a terminal: it answers with all rows of the sheet.
+
+```bash
+curl -X POST -H "Content-Type: application/json" -d '{"action":"list_requests"}' "$MAKE_READ_URL"
+```
+
+In BrainBae, the **Check** page shows when the sheet was read and which requests were
+added back. Each read costs 4 Make credits (one per module), once per server start.
+
 ## If something goes wrong
 
 | What you see | What to do |
@@ -117,6 +146,7 @@ curl -X POST "$MAKE_WEBHOOK_URL" -H "Content-Type: application/json" -d '{
 | `403 PERMISSION_DENIED` when choosing the sheet | The Google account connected in Make cannot open the sheet: share the sheet with that account (Editor). |
 | No new row, but Make History shows a run | The Google Sheets module has an error: open the run to see it (often a column that was not mapped). |
 | No run in Make History | The scenario is switched off. Make keeps the request in the webhook queue; switch it on and it will be processed. |
+| Check page: *Could not read the Google Sheet yet* | The read scenario is off or `MAKE_READ_URL` is wrong. The app keeps working and tries again every 2 minutes. |
 | Two rows for one request | The request was sent twice (double click). BrainBae disables the button while sending, so check Make History for a manual re-run. |
 
 ## Our setup (tested 9 December 2026)
@@ -124,6 +154,10 @@ curl -X POST "$MAKE_WEBHOOK_URL" -H "Content-Type: application/json" -d '{
 - Scenario **BrainBae – session requests to Google Sheets**, active, runs immediately as data arrives.
 - Test: one request with two time slots (Test → Maya, Accounting, 2026-12-10, 17:00 and 18:30)
   gave exactly one new row, R035, with all 18 columns filled correctly and `time_slot_3` empty.
+  The same test from the live site gave R036.
+- Scenario **BrainBae – read requests from Google Sheets**, active. Test: with R035 and R036
+  removed from the app's file (as after a restart), the first page added both back from the
+  sheet, and the next id was R037.
 
 **Privacy:** the sheet holds first names, year and field of study only.
 Share it with the team, not publicly.
