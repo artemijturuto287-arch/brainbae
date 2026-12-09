@@ -13,3 +13,5 @@ services:
     envVars:
       - key: MAKE_WEBHOOK_URL      # Make → Custom webhook address (see MAKE_SETUP.md)
         sync: false
+      - key: TZ                    # request timestamps and dates in Polish time, not UTC
+        value: Europe/Warsaw
