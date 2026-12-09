@@ -99,11 +99,11 @@ def restore_requests_from_sheet():
     if request.path.startswith("/static/"):
         return
     with _sync_lock:  # other requests wait here, so no new id is given out before the sync
-        now = time.monotonic()
+        tick = time.monotonic()
         if _sync["done"] or (_sync["last_try"] is not None
-                             and now - _sync["last_try"] < SYNC_RETRY_SECONDS):
+                             and tick - _sync["last_try"] < SYNC_RETRY_SECONDS):
             return
-        _sync["last_try"] = now
+        _sync["last_try"] = tick
         rows = fetch_sheet_requests()
         if rows is None:
             return  # try again in a few minutes; the app keeps working meanwhile
