@@ -84,7 +84,10 @@ Expected: `5 of 5 test profiles get the expected partner`, then the data checks.
 
 1. Put this folder in a GitHub repository (without `.venv`, see `.gitignore`).
 2. On render.com: **New → Blueprint**, choose the repository. Render reads `render.yaml`.
-3. Fill in `MAKE_WEBHOOK_URL` (and `ANTHROPIC_API_KEY` if you have one) → **Apply**.
+3. Fill in `MAKE_WEBHOOK_URL` → **Apply**. (AI matching: add `ANTHROPIC_API_KEY` later
+   under the service's **Environment**.)
+
+   Shortcut: https://render.com/deploy?repo=https://github.com/artemijturuto287-arch/brainbae
 4. After the build, the app is at `https://brainbae-….onrender.com`.
    It opens in a private window with no sign-in.
 
