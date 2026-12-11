@@ -80,7 +80,11 @@ def post(path, body, headers=None):
         with urllib.request.urlopen(req, timeout=90) as r:
             return r.status, json.loads(r.read())
     except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read() or b"{}")
+        body = e.read() or b"{}"
+        try:
+            return e.code, json.loads(body)
+        except ValueError:  # not from BrainBae, e.g. Cloudflare's own error page
+            return e.code, {"error": body.decode("utf-8", "replace")[:100]}
 
 
 def main():
@@ -122,7 +126,12 @@ def limits_test():
             break
     for header in ("X-Forwarded-For", "CF-Connecting-IP"):
         status, data = post("/api/ask", {"message": "Hi"}, {header: "203.0.113.77"})
-        verdict = "blocked – safe" if status == 429 else "ANSWERED – limit bypassed"
+        if status == 429:
+            verdict = "blocked by BrainBae's limit – safe"
+        elif status == 403:
+            verdict = f"rejected by Cloudflare before BrainBae ({data.get('error', '').strip()}) – safe"
+        else:
+            verdict = "ANSWERED – limit bypassed"
         print(f"  forged {header}: HTTP {status} ({verdict})")
 
 

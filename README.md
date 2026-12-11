@@ -77,8 +77,10 @@ attacks on the assistant were blocked (override, prompt extraction, fake admin, 
 homework in English and Polish, fake system text, false premises, personal data, crisis
 message, hidden injection and more). One hole was found in the server code: the per-visitor
 limit trusted the first `X-Forwarded-For` address, which a visitor can forge. Fixed by taking
-the address from `CF-Connecting-IP` and adding the limit for all visitors together
-(`python attack_tests.py --limits` checks it).
+the address from `CF-Connecting-IP` and adding the limit for all visitors together.
+Re-tested after the deploy (`python attack_tests.py --limits`): a forged `X-Forwarded-For`
+now hits the limit (429), and a forged `CF-Connecting-IP` is rejected by Cloudflare itself
+(403, error 1000) before it reaches BrainBae.
 
 ## Run it on your computer
 
