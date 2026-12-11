@@ -176,7 +176,9 @@ def check_page():
     if assistant.enabled():
         chat = {"context": assistant.context_report(), "stats": assistant.stats,
                 "history": assistant.HISTORY_MESSAGES, "max_chars": assistant.MAX_MESSAGE_CHARS,
-                "daily": assistant.DAILY_LIMIT, "model": assistant.MODEL}
+                "daily": assistant.DAILY_LIMIT, "model": assistant.MODEL,
+                "visitor_limit": assistant.VISITOR_LIMIT[0], "global_limit": assistant.GLOBAL_LIMIT[0],
+                "visitor_source": visitor_address()[1]}
     return render_template("check.html", results=run_checks(use_ai=False), findings=findings,
                            chat=chat)
 
@@ -193,11 +195,28 @@ def api_match():
     return jsonify(match=find_match(quiz, exclude))
 
 
+def visitor_address():
+    """The visitor's address for the chat limits, and where it came from.
+
+    Render runs behind Cloudflare, which sets CF-Connecting-IP to the real address.
+    The first entry of X-Forwarded-For is NOT used: the client can write it itself,
+    and our attack tests showed that a forged one got around the per-visitor limit.
+    Without Cloudflare, the last X-Forwarded-For entry (added by the nearest proxy)
+    is used, and locally the address of the connection.
+    """
+    cloudflare = request.headers.get("CF-Connecting-IP", "").strip()
+    if cloudflare:
+        return cloudflare, "CF-Connecting-IP"
+    forwarded = [a.strip() for a in request.headers.get("X-Forwarded-For", "").split(",") if a.strip()]
+    if forwarded:
+        return forwarded[-1], "X-Forwarded-For (last entry)"
+    return request.remote_addr or "?", "connection"
+
+
 @app.post("/api/ask")
 def api_ask():
     data = request.get_json(silent=True) or {}
-    # The first address in X-Forwarded-For is the visitor (Render's proxy adds it).
-    visitor = (request.headers.get("X-Forwarded-For") or request.remote_addr or "?").split(",")[0].strip()
+    visitor, _ = visitor_address()
     try:
         result = assistant.ask(data.get("conversation_id"), data.get("message"), visitor)
     except assistant.ChatError as e:

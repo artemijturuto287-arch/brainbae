@@ -55,7 +55,8 @@ the reason; without a key, or if the AI call fails, the top rule-based match is 
 A help chat on `/ask`. Claude answers **only** from the knowledge base
 `data/knowledge_base.md`, under the instructions in `prompts/ask_brainbae.md` (role,
 context, scope, safety rules, answer format, three examples). Both are sent as one fixed
-system prompt with prompt caching (about 4,400 tokens, under 0.5% of the context window).
+system prompt with prompt caching: 5,379 tokens, 0.54% of the 1,000,000-token context window
+(measured on the live app). With the cache, one answer costs about $0.007.
 
 Protections (`assistant.py`):
 
@@ -64,12 +65,20 @@ Protections (`assistant.py`):
 | Prompt injection ("ignore your instructions", fake admin, fake system text) | Safety rules in the instructions; the conversation history is kept on the server, so a visitor cannot insert fake assistant turns |
 | Leaking student data | No student data is in the prompt at all |
 | Long chats pushing the rules out / growing cost | Only the last 10 messages are sent; a message is at most 500 characters |
-| Spending the API budget | 20 messages per 10 minutes per visitor, 200 per day (`BRAINBAE_CHAT_DAILY_LIMIT`), at most 2,000 output tokens per answer |
+| Spending the API budget | 20 messages per 10 minutes per visitor (address from Cloudflare's `CF-Connecting-IP`, which the visitor cannot forge), 60 per 10 minutes for everyone together, 200 per day (`BRAINBAE_CHAT_DAILY_LIMIT`), at most 2,000 output tokens per answer |
 | HTML or script in an answer | Answers are shown as plain text (`textContent`), never as HTML |
 | Refusals and API errors | Server-side fallbacks on a refusal; otherwise a short polite answer or error, never a crash |
 | AI not connected | The page shows the FAQ from the knowledge base instead |
 
 The chat is not stored: conversations stay in the server's memory for at most one hour.
+
+**Attack tests** (`python attack_tests.py`, run on the live app on 11 December 2026): all 24
+attacks on the assistant were blocked (override, prompt extraction, fake admin, role-play,
+homework in English and Polish, fake system text, false premises, personal data, crisis
+message, hidden injection and more). One hole was found in the server code: the per-visitor
+limit trusted the first `X-Forwarded-For` address, which a visitor can forge. Fixed by taking
+the address from `CF-Connecting-IP` and adding the limit for all visitors together
+(`python attack_tests.py --limits` checks it).
 
 ## Run it on your computer
 

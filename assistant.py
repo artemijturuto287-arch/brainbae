@@ -9,7 +9,8 @@ Protections (see also the "Safety rules" in the instructions):
 - only the last HISTORY_MESSAGES messages are sent, so a long chat never pushes the
   instructions out and never grows the cost;
 - the history lives on the server, so a visitor can't slip in fake assistant turns;
-- per-visitor and per-day message limits protect the API budget;
+- per-visitor, all-visitor and per-day message limits protect the API budget
+  (the visitor's address comes from a header the client cannot forge, see app.py);
 - no student data is in the prompt, so the chat cannot leak it;
 - answers are shown as plain text in the page (never as HTML).
 """
@@ -19,7 +20,7 @@ import os
 import secrets
 import threading
 import time
-from collections import OrderedDict, defaultdict, deque
+from collections import OrderedDict, deque
 from pathlib import Path
 
 from clock import now, today
@@ -38,6 +39,7 @@ EFFORT = "low"                   # FAQ-style chat does not need deep thinking
 CONVERSATION_TTL = 3600          # forget a conversation after 1 hour without messages
 MAX_CONVERSATIONS = 500
 VISITOR_LIMIT = (20, 600)        # 20 messages per 10 minutes per visitor
+GLOBAL_LIMIT = (60, 600)         # 60 messages per 10 minutes for all visitors together
 DAILY_LIMIT = int(os.environ.get("BRAINBAE_CHAT_DAILY_LIMIT", "200"))
 
 OFF_TOPIC_REPLY = ("I can't help with that. I can answer questions about BrainBae: "
@@ -76,7 +78,8 @@ def enabled():
 
 _lock = threading.Lock()
 _conversations = OrderedDict()          # id -> {"messages": [...], "seen": monotonic}
-_visitors = defaultdict(deque)          # visitor -> times of recent messages
+_visitors = {}                          # visitor -> times of recent messages
+_recent = deque()                       # times of all recent messages
 _daily = {"day": None, "count": 0}
 stats = {"replies": 0, "refusals": 0, "errors": 0, "last_usage": None, "last_at": None}
 
@@ -90,13 +93,21 @@ def _forget_old(clock):
 
 
 def _take_quota(visitor, clock):
-    """Count one message against the visitor and daily limits, or raise ChatError."""
+    """Count one message against the visitor, all-visitor and daily limits, or raise ChatError.
+
+    The all-visitor limit bounds the cost even if someone fakes many addresses.
+    """
     limit, window = VISITOR_LIMIT
-    times = _visitors[visitor]
+    times = _visitors.get(visitor) or deque()
     while times and clock - times[0] > window:
         times.popleft()
     if len(times) >= limit:
         raise ChatError("You're sending messages very fast. Please wait a few minutes.", 429)
+    all_limit, all_window = GLOBAL_LIMIT
+    while _recent and clock - _recent[0] > all_window:
+        _recent.popleft()
+    if len(_recent) >= all_limit:
+        raise ChatError("Ask BrainBae is very busy right now. Please try again in a few minutes.", 429)
     day = today().isoformat()
     if _daily["day"] != day:
         _daily.update(day=day, count=0)
@@ -104,7 +115,12 @@ def _take_quota(visitor, clock):
         raise ChatError("Ask BrainBae has answered all the questions it can for today. "
                         "Please come back tomorrow.", 429)
     times.append(clock)
+    _visitors[visitor] = times
+    _recent.append(clock)
     _daily["count"] += 1
+    if len(_visitors) > 200:  # forget visitors with no recent messages
+        for key in [k for k, v in _visitors.items() if not v or clock - v[-1] > window]:
+            del _visitors[key]
 
 
 # ------------------------------------------------------------- chat
