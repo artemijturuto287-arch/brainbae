@@ -1,6 +1,6 @@
 # Render Blueprint: one free web service that runs BrainBae with gunicorn.
 # One worker process (several threads) because requests are written to one CSV file.
-# Optional: add ANTHROPIC_API_KEY later under Environment to turn on AI matching.
+# Optional: add ANTHROPIC_API_KEY later under Environment to turn on AI matching and the Ask BrainBae chat.
 services:
   - type: web
     name: brainbae

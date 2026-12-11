@@ -19,6 +19,7 @@
     <nav class="topnav">
       {% block nav %}
       <a href="{{ url_for('start') }}#how">How it works</a>
+      <a href="{{ url_for('ask_page') }}">Ask BrainBae</a>
       <a href="{{ url_for('requests_page') }}">Requests</a>
       <a href="{{ url_for('check_page') }}">Check</a>
       {% endblock %}
@@ -32,6 +33,7 @@
     <span class="status off">Requests stay in this browser (the full app sends them to Google Sheets through Make)</span>
     {% else %}
     <span class="status {{ 'on' if ai_on else 'off' }}">AI matching: {{ 'on' if ai_on else 'off – rules' }}</span>
+    <span class="status {{ 'on' if ai_on else 'off' }}">Ask BrainBae: {{ 'on' if ai_on else 'offline' }}</span>
     <span class="status {{ 'on' if make_on else 'off' }}">Make → Google Sheets: {{ 'connected' if make_on else 'not connected' }}</span>
     {% endif %}
   </footer>

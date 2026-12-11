@@ -36,4 +36,12 @@
   <li class="finding {{ level }}"><span class="finding-tag">{{ 'Info' if level == 'info' else 'Check' }}</span>{{ message }}</li>
   {% endfor %}
 </ul>
+{% if chat %}
+<h2 class="section-title">Ask BrainBae (AI assistant)</h2>
+<ul class="findings">
+  <li class="finding info"><span class="finding-tag">Info</span>Model {{ chat.model }}; instructions + knowledge base sent as one cached system prompt{% if chat.context %}: {{ chat.context.prompt_tokens }} tokens of a {{ chat.context.window }}-token context window ({{ chat.context.share }}%){% endif %}.</li>
+  <li class="finding info"><span class="finding-tag">Info</span>Only the last {{ chat.history }} messages of a chat are sent; a message is at most {{ chat.max_chars }} characters; at most {{ chat.daily }} messages a day.</li>
+  <li class="finding info"><span class="finding-tag">Info</span>Since the server started: {{ chat.stats.replies }} answers, {{ chat.stats.refusals }} refusals, {{ chat.stats.errors }} errors.{% if chat.stats.last_usage %} Last answer ({{ chat.stats.last_at }}): {{ chat.stats.last_usage.input_tokens }} new input tokens, {{ chat.stats.last_usage.cache_read_input_tokens }} read from cache, {{ chat.stats.last_usage.cache_creation_input_tokens }} written to cache, {{ chat.stats.last_usage.output_tokens }} output tokens.{% endif %}</li>
+</ul>
+{% endif %}
 {% endblock %}

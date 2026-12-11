@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}BrainBae – Ask BrainBae{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Ask BrainBae</h1>
+<p class="muted">Questions about BrainBae – the quiz, matching, session requests, privacy or our rules? Ask here. Answers come only from BrainBae's knowledge base. Please don't write personal data such as your phone number or address.</p>
+
+<section class="chat card" id="chat" {% if not ask_on or demo_mode %}hidden{% endif %} data-max="{{ max_chars }}">
+  <div class="chat-log" id="chat-log" aria-live="polite">
+    <div class="bubble bot">Hi! I'm Ask BrainBae. I can explain how BrainBae works and help you with the quiz. What would you like to know?</div>
+  </div>
+  <div class="chat-suggest" id="chat-suggest">
+    <button type="button" class="pick-suggest">How does matching work?</button>
+    <button type="button" class="pick-suggest">Is BrainBae really free?</button>
+    <button type="button" class="pick-suggest">What happens after I send a request?</button>
+    <button type="button" class="pick-suggest">What data do you store about me?</button>
+  </div>
+  <form class="chat-form" id="chat-form">
+    <label class="sr-only" for="chat-input">Your question</label>
+    <textarea id="chat-input" rows="2" maxlength="{{ max_chars }}" placeholder="Type your question…" required></textarea>
+    <div class="chat-actions">
+      <span class="muted small" id="chat-count">0 / {{ max_chars }}</span>
+      <button class="btn btn-primary" id="chat-send" type="submit">Send</button>
+    </div>
+  </form>
+  <p class="muted small chat-note">Answers are written by Claude (an AI by Anthropic) and can contain mistakes. BrainBae doesn't save this chat.</p>
+</section>
+
+<section class="card chat-offline" {% if ask_on and not demo_mode %}hidden{% endif %}>
+  <h2 class="section-title">The assistant is offline right now</h2>
+  <p class="muted">{% if demo_mode %}This copy runs without a server, so the AI assistant is not available here.{% else %}The AI is not connected at the moment.{% endif %} Here are the answers to the most common questions:</p>
+</section>
+
+<h2 class="section-title">Frequently asked questions</h2>
+<div class="faq">
+  {% for q, a in faq %}
+  <details class="card faq-item"><summary>{{ q }}</summary><p>{{ a }}</p></details>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='ask.js') }}"></script>
+{% endblock %}

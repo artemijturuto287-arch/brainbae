@@ -29,6 +29,7 @@ from local_env import load_env_file
 load_env_file()  # .env settings must be loaded before the modules below read them
 
 from clock import now, today
+import assistant
 from automation import fetch_sheet_requests, make_read_url, make_webhook_url, send_to_make
 from check_matches import run_checks
 from data_store import (add_missing_requests, data_checks, load_requests, load_students,
@@ -156,6 +157,12 @@ def requests_page():
     return render_template("requests.html", rows=rows, counts=counts)
 
 
+@app.get("/ask")
+def ask_page():
+    return render_template("ask.html", ask_on=assistant.enabled(), faq=assistant.knowledge_faq(),
+                           max_chars=assistant.MAX_MESSAGE_CHARS)
+
+
 @app.get("/check")
 def check_page():
     findings = data_checks()
@@ -165,7 +172,13 @@ def check_page():
                                     f"(after the server started); added back: {added}."))
     elif make_read_url():
         findings.insert(0, ("warn", "Could not read the Google Sheet yet; trying again in a few minutes."))
-    return render_template("check.html", results=run_checks(use_ai=False), findings=findings)
+    chat = None
+    if assistant.enabled():
+        chat = {"context": assistant.context_report(), "stats": assistant.stats,
+                "history": assistant.HISTORY_MESSAGES, "max_chars": assistant.MAX_MESSAGE_CHARS,
+                "daily": assistant.DAILY_LIMIT, "model": assistant.MODEL}
+    return render_template("check.html", results=run_checks(use_ai=False), findings=findings,
+                           chat=chat)
 
 
 # ------------------------------- API -------------------------------------
@@ -178,6 +191,18 @@ def api_match():
         return jsonify(error=" ".join(errors)), 400
     exclude = [i for i in data.get("exclude", []) if isinstance(i, int)]
     return jsonify(match=find_match(quiz, exclude))
+
+
+@app.post("/api/ask")
+def api_ask():
+    data = request.get_json(silent=True) or {}
+    # The first address in X-Forwarded-For is the visitor (Render's proxy adds it).
+    visitor = (request.headers.get("X-Forwarded-For") or request.remote_addr or "?").split(",")[0].strip()
+    try:
+        result = assistant.ask(data.get("conversation_id"), data.get("message"), visitor)
+    except assistant.ChatError as e:
+        return jsonify(error=e.message), e.status
+    return jsonify(result)
 
 
 @app.post("/api/request")

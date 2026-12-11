@@ -136,6 +136,18 @@ e.g. "Maya is strong in Accounting, which you need, and you can help her with St
 - Never give advice about mental health or anything outside study matching."""
 
 
+# Models that accept server-side fallbacks: if Claude's safety classifier declines a
+# request, the API answers with a fallback model instead of returning a refusal.
+_FALLBACK_MODELS = ("claude-opus-5-5", "claude-opus-5", "claude-fable-5-2", "claude-fable-5-1",
+                    "claude-sonnet-5-5")
+
+
+def fallback_options():
+    if MODEL in _FALLBACK_MODELS:
+        return {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
+    return {}
+
+
 def _ai_client():
     if not os.environ.get("ANTHROPIC_API_KEY"):
         return None
@@ -181,7 +193,7 @@ def ai_pick(quiz, candidates, history):
         ],
     }
     try:
-        response = client.messages.parse(
+        response = client.beta.messages.parse(
             model=MODEL,
             max_tokens=4000,
             system=SYSTEM_PROMPT,
@@ -189,6 +201,7 @@ def ai_pick(quiz, candidates, history):
             output_format=AIMatch,
             messages=[{"role": "user", "content": "Find the best study partner for this user.\n\n"
                        + json.dumps(payload, indent=2)}],
+            **fallback_options(),
         )
     except anthropic.RateLimitError:
         log.warning("AI rate limited; using rule-based matching")
@@ -198,6 +211,9 @@ def ai_pick(quiz, candidates, history):
         return None
     except anthropic.APIConnectionError:
         log.warning("Could not reach the AI; using rule-based matching")
+        return None
+    except Exception as e:  # e.g. an answer that does not fit AIMatch: the rules still work
+        log.warning("AI answer not usable (%s); using rule-based matching", type(e).__name__)
         return None
 
     if response.stop_reason == "refusal" or response.parsed_output is None:

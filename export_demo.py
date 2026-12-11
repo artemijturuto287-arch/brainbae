@@ -28,6 +28,7 @@ PAGES = {
     "/request": "request.html",
     "/requests": "requests.html",
     "/check": "check.html",
+    "/ask": "ask.html",
 }
 
 # Client scripts that redirect between screens.

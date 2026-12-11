@@ -6,8 +6,8 @@ subject with a student who is strong in it, so they can help each other for free
 
 **Live app:** https://brainbae.onrender.com · **Code:** https://github.com/artemijturuto287-arch/brainbae
 
-**Stack:** Python 3.9+ · Flask · HTML/CSS/JavaScript · Claude API (optional AI matching) ·
-Make + Google Sheets (automation).
+**Stack:** Python 3.9+ · Flask · HTML/CSS/JavaScript · Claude API (AI matching and the
+Ask BrainBae assistant) · Make + Google Sheets (automation).
 
 ## What works in 0.5 (project 5.1, part 2)
 
@@ -28,7 +28,9 @@ Make + Google Sheets (automation).
 4. **Session request** (`/request`) – subject, a date and 1–3 possible start times, plus
    first name, year and field (nothing else is shared).
 5. **Requests** (`/requests`) – all requests, newest first, with totals.
-6. **Check** (`/check`) – test profiles and data checks.
+6. **Check** (`/check`) – test profiles and data checks; with the AI on, also the size of the
+   assistant's prompt against the context window and its token use.
+7. **Ask BrainBae** (`/ask`) – a chat that answers questions about BrainBae (see below).
 
 Out of scope (per the specification): login, video calls, tests, points, payments.
 
@@ -47,6 +49,27 @@ A shared language is required. Then each student gets a score out of 100:
 
 With an `ANTHROPIC_API_KEY`, Claude picks the best of the top 8 candidates and writes
 the reason; without a key, or if the AI call fails, the top rule-based match is used.
+
+### Ask BrainBae (project 7.1)
+
+A help chat on `/ask`. Claude answers **only** from the knowledge base
+`data/knowledge_base.md`, under the instructions in `prompts/ask_brainbae.md` (role,
+context, scope, safety rules, answer format, three examples). Both are sent as one fixed
+system prompt with prompt caching (about 4,400 tokens, under 0.5% of the context window).
+
+Protections (`assistant.py`):
+
+| Risk | What BrainBae does |
+|---|---|
+| Prompt injection ("ignore your instructions", fake admin, fake system text) | Safety rules in the instructions; the conversation history is kept on the server, so a visitor cannot insert fake assistant turns |
+| Leaking student data | No student data is in the prompt at all |
+| Long chats pushing the rules out / growing cost | Only the last 10 messages are sent; a message is at most 500 characters |
+| Spending the API budget | 20 messages per 10 minutes per visitor, 200 per day (`BRAINBAE_CHAT_DAILY_LIMIT`), at most 2,000 output tokens per answer |
+| HTML or script in an answer | Answers are shown as plain text (`textContent`), never as HTML |
+| Refusals and API errors | Server-side fallbacks on a refusal; otherwise a short polite answer or error, never a crash |
+| AI not connected | The page shows the FAQ from the knowledge base instead |
+
+The chat is not stored: conversations stay in the server's memory for at most one hour.
 
 ## Run it on your computer
 
@@ -67,8 +90,9 @@ in this folder (never committed):
 |---|---|
 | `MAKE_WEBHOOK_URL` | Make webhook address: turns on the Google Sheets automation (`MAKE_SETUP.md`) |
 | `MAKE_READ_URL` | Make read-back webhook: after a restart, missing requests are added back from the sheet (`MAKE_SETUP.md`, step 7) |
-| `ANTHROPIC_API_KEY` | Turns on AI matching with Claude |
+| `ANTHROPIC_API_KEY` | Turns on AI matching and the Ask BrainBae chat |
 | `BRAINBAE_MODEL` | Claude model (default `claude-opus-5-5`) |
+| `BRAINBAE_CHAT_DAILY_LIMIT` | Most chat messages per day (default 200) |
 | `BRAINBAE_TIMEZONE` | Time zone for request times and allowed dates (default `Europe/Warsaw`, also on servers that run on UTC) |
 
 The footer of every page shows whether AI matching and Make are on.
@@ -116,7 +140,10 @@ no AI or Make. Use it when the server is not available.
 
 | File | What it does |
 |---|---|
-| `app.py` | Flask server: screens, `/api/match`, `/api/request` |
+| `app.py` | Flask server: screens, `/api/match`, `/api/request`, `/api/ask` |
+| `assistant.py` | Ask BrainBae: the chat with Claude and its limits |
+| `prompts/ask_brainbae.md` | The assistant's instructions |
+| `data/knowledge_base.md` | Everything the assistant may use to answer |
 | `matcher.py` | Rule-based scoring + AI choice with Claude |
 | `data_store.py` | Reads the CSV/Excel data, saves requests, data checks |
 | `automation.py` | Sends each new request to Make; reads the sheet back after a restart |
