@@ -79,7 +79,7 @@ Universities can buy a yearly licence; the price depends on the number of studen
 A help chat on `/ask`. Claude answers **only** from the knowledge base
 `data/knowledge_base.md`, under the instructions in `prompts/ask_brainbae.md` (role,
 context, scope, safety rules, answer format, three examples). Both are sent as one fixed
-system prompt with prompt caching: about 6,500 tokens, 0.65% of the 1,000,000-token context window
+system prompt with prompt caching: 6,697 tokens, 0.67% of the 1,000,000-token context window
 (measured on the live app on 15 December 2026, after the plans were added; 5,379 before). With the cache, one answer costs about $0.007.
 
 Protections (`assistant.py`):
