@@ -68,9 +68,10 @@
       <h1 class="page-title">How long should a session be?</h1>
       <div class="option-grid three">
         {% for m in lengths %}
-        <label class="option"><input type="radio" name="session_length" value="{{ m }}"><span><strong>{{ m }} min</strong></span></label>
+        <label class="option{{ ' needs-pro' if m not in free_lengths }}"><input type="radio" name="session_length" value="{{ m }}"><span><strong>{{ length_labels[m] }}</strong>{% if m not in free_lengths %}<em class="pro-tag free-only">Pro</em>{% endif %}</span></label>
         {% endfor %}
       </div>
+      <p class="hint free-only">The Free plan has 1-hour sessions. With Pro you can also choose 45 minutes or 2 hours. <a href="{{ url_for('pricing_page') }}">See plans</a> – your answers are kept.</p>
     </section>
 
     <p class="form-error" id="error" role="alert" hidden></p>

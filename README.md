@@ -1,8 +1,8 @@
 # BrainBae – version 0.5
 
 Peer-learning web app: BrainBae matches a university student who struggles in a
-subject with a student who is strong in it, so they can help each other for free
-(a skill barter).
+subject with a student who is strong in it, so they can help each other (a skill
+barter). The app has a Free plan with ads and a paid plan, BrainBae Pro.
 
 **Live app:** https://brainbae.onrender.com · **Code:** https://github.com/artemijturuto287-arch/brainbae
 
@@ -31,8 +31,9 @@ Ask BrainBae assistant) · Make + Google Sheets (automation).
 6. **Check** (`/check`) – test profiles and data checks; with the AI on, also the size of the
    assistant's prompt against the context window and its token use.
 7. **Ask BrainBae** (`/ask`) – a chat that answers questions about BrainBae (see below).
+8. **Pricing** (`/pricing`) and **checkout** (`/checkout`) – the Free and Pro plans (see below).
 
-Out of scope (per the specification): login, video calls, tests, points, payments.
+Out of scope for now: login, video calls, tests, points, real payments.
 
 ### How matching works
 
@@ -49,6 +50,29 @@ A shared language is required. Then each student gets a score out of 100:
 
 With an `ANTHROPIC_API_KEY`, Claude picks the best of the top 8 candidates and writes
 the reason; without a key, or if the AI call fails, the top rule-based match is used.
+
+### Plans: Free and Pro
+
+From our business model (`plans.py`):
+
+| | Free | BrainBae Pro |
+|---|---|---|
+| Price | $0 | 1 month $8.99 · 3 months $23.99 · 6 months $42.99 · 9 months $54.99 · 1 year $69.99 · 2 years $119.99 |
+| Sessions | 3 a month | unlimited |
+| Session length | 1 hour | 45 min, 1 hour, 2 hours |
+| Partners in high demand (4+ requests) | normal requests | the request is marked "Pro priority" |
+| Ads | sample ads | none |
+
+Universities can buy a yearly licence; the price depends on the number of students.
+
+- **The server enforces the limits** (`/api/match`, `/api/request`), not only the page. The
+  plan and this month's request count are kept in a signed, HTTP-only cookie: a visitor
+  can't edit it, and a plan sent in the request body is ignored.
+- **Early access:** payments are not connected. The checkout shows the real price, charges
+  nothing and never asks for card details. To go live, a payment provider's checkout (for
+  example Stripe) replaces the "Start Pro" step and its confirmation calls `plans.subscribe`.
+- **Known limit:** without accounts, clearing the cookies starts again on Free with 3
+  sessions. Accounts in the final version close this.
 
 ### Ask BrainBae (project 7.1)
 
@@ -104,6 +128,7 @@ in this folder (never committed):
 | `ANTHROPIC_API_KEY` | Turns on AI matching and the Ask BrainBae chat |
 | `BRAINBAE_MODEL` | Claude model (default `claude-opus-5-5`) |
 | `BRAINBAE_CHAT_DAILY_LIMIT` | Most chat messages per day (default 200) |
+| `BRAINBAE_SECRET_KEY` | Optional: key that signs the plan cookie. Without it, the key is derived from another secret of the server |
 | `BRAINBAE_TIMEZONE` | Time zone for request times and allowed dates (default `Europe/Warsaw`, also on servers that run on UTC) |
 
 The footer of every page shows whether AI matching and Make are on.
@@ -151,10 +176,11 @@ no AI or Make. Use it when the server is not available.
 
 | File | What it does |
 |---|---|
-| `app.py` | Flask server: screens, `/api/match`, `/api/request`, `/api/ask` |
+| `app.py` | Flask server: screens, `/api/match`, `/api/request`, `/api/ask`, `/api/subscribe`, `/api/cancel` |
 | `assistant.py` | Ask BrainBae: the chat with Claude and its limits |
 | `prompts/ask_brainbae.md` | The assistant's instructions |
 | `data/knowledge_base.md` | Everything the assistant may use to answer |
+| `plans.py` | Free and Pro plans: prices, limits, the visitor's plan |
 | `matcher.py` | Rule-based scoring + AI choice with Claude |
 | `data_store.py` | Reads the CSV/Excel data, saves requests, data checks |
 | `automation.py` | Sends each new request to Make; reads the sheet back after a restart |

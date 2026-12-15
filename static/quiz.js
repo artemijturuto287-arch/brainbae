@@ -9,8 +9,13 @@ let step = 1;
 
 const checked = (name) => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value);
 
-// Restore earlier answers (e.g. after "Change my answers").
-const saved = BB.get(BB.QUIZ);
+// The Free plan has 1-hour sessions only (the server checks this too).
+const lengthInputs = [...form.querySelectorAll('input[name="session_length"]')];
+lengthInputs.forEach((i) => { i.disabled = !BB.plan.lengths.includes(Number(i.value)); });
+
+// Restore an unfinished quiz, or earlier answers (e.g. after "Change my answers").
+const draft = BB.get(BB.DRAFT);
+const saved = draft || BB.get(BB.QUIZ);
 if (saved) {
   ["need_help", "can_help", "availability", "languages"].forEach((name) => {
     (saved[name] || []).forEach((v) => {
@@ -20,8 +25,21 @@ if (saved) {
   });
   [["study_style", saved.study_style], ["session_length", saved.session_length]].forEach(([name, v]) => {
     const input = v && form.querySelector(`input[name="${name}"][value="${CSS.escape(String(v))}"]`);
-    if (input) input.checked = true;
+    if (input && !input.disabled) input.checked = true;
   });
+}
+const openLengths = lengthInputs.filter((i) => !i.disabled);
+if (openLengths.length === 1) openLengths[0].checked = true;
+
+function answers() {
+  return {
+    need_help: checked("need_help"),
+    can_help: checked("can_help"),
+    study_style: checked("study_style")[0] || "",
+    availability: checked("availability"),
+    languages: checked("languages"),
+    session_length: Number(checked("session_length")[0] || 0),
+  };
 }
 
 // A subject can be in only one of the two lists.
@@ -40,6 +58,7 @@ function syncSubjects() {
 form.addEventListener("change", (e) => {
   if (e.target.name === "need_help" || e.target.name === "can_help") syncSubjects();
   errorBox.hidden = true;
+  BB.set(BB.DRAFT, { ...answers(), step });
 });
 
 function problem(n) {
@@ -78,20 +97,15 @@ form.addEventListener("submit", (e) => {
   }
   if (step < steps.length) {
     show(step + 1);
+    BB.set(BB.DRAFT, { ...answers(), step });
     return;
   }
-  BB.set(BB.QUIZ, {
-    need_help: checked("need_help"),
-    can_help: checked("can_help"),
-    study_style: checked("study_style")[0],
-    availability: checked("availability"),
-    languages: checked("languages"),
-    session_length: Number(checked("session_length")[0]),
-  });
+  BB.set(BB.QUIZ, answers());
+  BB.del(BB.DRAFT);
   BB.del(BB.SHOWN);
   BB.del(BB.MATCH);
   window.location.href = "/match";
 });
 
 syncSubjects();
-show(1);
+show(draft && draft.step >= 1 && draft.step <= steps.length ? draft.step : 1);

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_ad.html" import ad with context %}
 {% block title %}BrainBae – Your study buddy{% endblock %}
 
 {% block content %}
@@ -13,6 +14,7 @@
       <h1 class="page-title" id="empty-title">No more matches right now</h1>
       <p class="muted" id="empty-text"></p>
       <a class="btn btn-primary" href="{{ url_for('quiz_page') }}">Change my answers</a>
+      <a class="btn btn-outline" id="empty-upgrade" href="{{ url_for('pricing_page') }}" hidden>See plans</a>
     </div>
 
     <div id="result" hidden>
@@ -48,6 +50,11 @@
           <svg viewBox="0 0 24 24" class="icon small" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
           <span><strong>Why this match:</strong> <span id="reason"></span></span>
         </p>
+        <p class="demand" id="demand" hidden>
+          <strong>In high demand.</strong> <span id="demand-text"></span>
+          <span class="free-only">Pro requests go first. <a href="{{ url_for('pricing_page') }}">Get priority</a></span>
+          <span class="pro-only">With Pro, your request goes ahead of Free requests.</span>
+        </p>
         <p class="source muted" id="source"></p>
       </article>
 
@@ -58,11 +65,14 @@
     </div>
   </div>
 
-  <aside class="card side-panel">
-    <h2>Your answers</h2>
-    <dl class="summary" id="summary"></dl>
-    <a class="text-link" href="{{ url_for('quiz_page') }}">Change my answers</a>
-  </aside>
+  <div class="side-stack">
+    <aside class="card side-panel">
+      <h2>Your answers</h2>
+      <dl class="summary" id="summary"></dl>
+      <a class="text-link" href="{{ url_for('quiz_page') }}">Change my answers</a>
+    </aside>
+    {{ ad(1) }}
+  </div>
 </div>
 {% endblock %}
 

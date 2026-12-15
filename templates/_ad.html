@@ -1,0 +1,13 @@
+{# Ad slot of the Free plan. The ads are our own samples until BrainBae has advertisers. #}
+{% macro ad(n) %}
+{% set ads = [
+  ("Thesis due soon?", "Print and bind it on campus, ready the same day."),
+  ("Coffee for two", "Study together: the second cup is half price with a student card."),
+  ("Notebooks that survive exam week", "Recycled paper, 20% off for students."),
+] %}
+<aside class="ad free-only" aria-label="Advertisement">
+  <span class="ad-tag">Ad · sample</span>
+  <p class="ad-text"><strong>{{ ads[n][0] }}</strong> {{ ads[n][1] }}</p>
+  <a class="text-link small" href="{{ url_for('pricing_page') }}">No ads with Pro</a>
+</aside>
+{% endmacro %}

@@ -7,6 +7,24 @@ const BB = {
   SHOWN: "bb_shown",
   MATCH: "bb_match",
   ME: "bb_me",
+  DRAFT: "bb_quiz_draft",  // unfinished quiz, e.g. while the student looks at the plans
+
+  // The visitor's plan (Free or Pro). The server decides and checks it; the page
+  // only shows it: .free-only / .pro-only follow <body data-plan>.
+  plan: JSON.parse(document.getElementById("plan-data").textContent),
+
+  applyPlan(plan) {
+    BB.plan = plan;
+    document.body.dataset.plan = plan.id;
+    const fill = (name, text) => document.querySelectorAll(`[data-plan-${name}]`)
+      .forEach((e) => { e.textContent = text; });
+    fill("term", plan.term ? plan.term.name : "");
+    fill("until", plan.until);
+    fill("left", plan.pro ? "" : plan.left
+      ? `Free plan: ${plan.left} of ${plan.limit} sessions left this month.`
+      : `You have used all ${plan.limit} sessions of the Free plan this month.`);
+    BB.set("bb_plan", plan.id);
+  },
 
   get(key) {
     try { return JSON.parse(sessionStorage.getItem(key)); } catch (e) { return null; }
@@ -83,3 +101,10 @@ const BB = {
     return { ok: res.ok, data };
   },
 };
+
+BB.applyPlan(BB.plan);
+
+// A page restored by the Back button may still show the old plan.
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted && BB.get("bb_plan") !== BB.plan.id) window.location.reload();
+});

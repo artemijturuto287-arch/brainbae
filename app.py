@@ -7,10 +7,16 @@ Screens:
   /request   Session request: date + 1-3 time slots
   /requests  All session requests (team history + new ones)
   /check     Manual check: 5 test profiles + data checks
+  /ask       Ask BrainBae (help chat)
+  /pricing   Free and Pro plans, the visitor's plan
+  /checkout  Order summary and start of Pro (early access: nothing is charged)
 
 API used by the screens:
   POST /api/match     quiz answers -> best partner, score, reason
   POST /api/request   session request -> saved to CSV + sent to Make
+  POST /api/ask       help chat message -> answer
+  POST /api/subscribe plan term -> Pro starts (signed cookie)
+  POST /api/cancel    back to the Free plan
 
 Run:  python app.py   then open http://127.0.0.1:5050
 """
@@ -22,7 +28,7 @@ import threading
 import time
 from datetime import date, timedelta
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, session
 
 from local_env import load_env_file
 
@@ -30,6 +36,7 @@ load_env_file()  # .env settings must be loaded before the modules below read th
 
 from clock import now, today
 import assistant
+import plans
 from automation import fetch_sheet_requests, make_read_url, make_webhook_url, send_to_make
 from check_matches import run_checks
 from data_store import (add_missing_requests, data_checks, load_requests, load_students,
@@ -42,6 +49,14 @@ logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("brainbae.app")
 
 app = Flask(__name__)
+app.secret_key = plans.session_key()
+app.config.update(
+    SESSION_COOKIE_NAME="brainbae_plan",
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=bool(os.environ.get("RENDER")),  # Render serves HTTPS only
+    PERMANENT_SESSION_LIFETIME=timedelta(days=750),        # longer than the 2-year plan
+)
 
 MAX_DAYS_AHEAD = 60
 NAME_RE = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿĀ-žА-яЁё' -]{1,40}$")
@@ -82,6 +97,14 @@ def clean_quiz(data):
     return quiz, errors
 
 
+def plan_error(quiz, plan):
+    """Why the plan does not allow these quiz answers, or ""."""
+    if quiz["session_length"] in plan["lengths"]:
+        return ""
+    label = plans.LENGTH_LABELS[quiz["session_length"]]
+    return f"Sessions of {label} are part of BrainBae Pro. The Free plan has 1-hour sessions."
+
+
 # ------------------- after a restart: restore from the sheet -------------
 # The free server resets data/ to the GitHub version when it restarts, but
 # the Google Sheet (filled by Make) keeps every request. Before the first page
@@ -120,7 +143,8 @@ def restore_requests_from_sheet():
 @app.context_processor
 def inject_status():
     return {"ai_on": _ai_client() is not None, "make_on": bool(make_webhook_url()),
-            "demo_mode": app.config.get("DEMO_MODE", False)}
+            "demo_mode": app.config.get("DEMO_MODE", False),
+            "plan": plans.current(session), "free_limit": plans.FREE_SESSIONS_PER_MONTH}
 
 
 @app.get("/")
@@ -131,7 +155,18 @@ def start():
 @app.get("/quiz")
 def quiz_page():
     return render_template("quiz.html", subjects=SUBJECTS, times=TIMES, languages=LANGUAGES,
-                           styles=STUDY_STYLES, lengths=SESSION_LENGTHS)
+                           styles=STUDY_STYLES, lengths=SESSION_LENGTHS,
+                           length_labels=plans.LENGTH_LABELS, free_lengths=plans.FREE_LENGTHS)
+
+
+@app.get("/pricing")
+def pricing_page():
+    return render_template("pricing.html", terms=plans.TERMS, default_term=plans.DEFAULT_TERM)
+
+
+@app.get("/checkout")
+def checkout_page():
+    return render_template("checkout.html", terms=plans.TERMS, default_term=plans.DEFAULT_TERM)
 
 
 @app.get("/match")
@@ -191,6 +226,9 @@ def api_match():
     quiz, errors = clean_quiz(data)
     if errors:
         return jsonify(error=" ".join(errors)), 400
+    blocked = plan_error(quiz, plans.current(session))
+    if blocked:
+        return jsonify(error=blocked, upgrade=True), 403
     exclude = [i for i in data.get("exclude", []) if isinstance(i, int)]
     return jsonify(match=find_match(quiz, exclude))
 
@@ -224,12 +262,34 @@ def api_ask():
     return jsonify(result)
 
 
+@app.post("/api/subscribe")
+def api_subscribe():
+    data = request.get_json(silent=True) or {}
+    plan = plans.subscribe(session, data.get("term"))
+    if plan is None:
+        return jsonify(error="Choose one of the Pro plans."), 400
+    return jsonify(plan=plan)
+
+
+@app.post("/api/cancel")
+def api_cancel():
+    request.get_json()  # JSON only: a form on another site cannot cancel the plan
+    return jsonify(plan=plans.cancel(session))
+
+
 @app.post("/api/request")
 def api_request():
     data = request.get_json(silent=True) or {}
     quiz, errors = clean_quiz(data.get("quiz") or {})
     if errors:
         return jsonify(error="Please take the quiz again: " + " ".join(errors)), 400
+    plan = plans.current(session)
+    blocked = plan_error(quiz, plan)
+    if not blocked and plan["left"] == 0:
+        blocked = (f"You have used all {plan['limit']} sessions of the Free plan this month. "
+                   "BrainBae Pro has unlimited sessions.")
+    if blocked:
+        return jsonify(error=blocked, upgrade=True), 403
 
     partner = students_by_id().get(data.get("partner_id"))
     if partner is None:
@@ -292,9 +352,11 @@ def api_request():
         "session_length": quiz["session_length"],
         "language": shared_languages[0],
         "matched_by": "ai" if data.get("matched_by") == "ai" else "rules",
+        "priority": "pro" if plan["pro"] else "",
     })
+    plans.count_request(session)
     make_status = send_to_make(record)
-    return jsonify(request=record, make=make_status)
+    return jsonify(request=record, make=make_status, plan=plans.current(session))
 
 
 if __name__ == "__main__":

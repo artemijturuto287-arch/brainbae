@@ -5,10 +5,11 @@ here, the assistant does not know it.
 
 ## 1. What BrainBae is
 
-BrainBae is a free peer-learning web app for university students. It connects a student
+BrainBae is a peer-learning web app for university students. It connects a student
 who struggles with a subject to another student who is strong in it, and the help goes
 both ways: you get help where you are weak and you help your partner where you are
-strong. Students swap skills, not money.
+strong. Students swap skills and never pay each other. The app has a Free plan and a paid
+Pro plan (see section 6).
 
 BrainBae is built by a team of six students at Kozminski University in Warsaw as a project
 for a course on generative AI. Version 0.5 is a working demo: the matching, the session
@@ -49,7 +50,7 @@ points and streaks.
 - Languages: English, Polish, German, Spanish, French, Italian, Ukrainian.
 - Study style: Step-by-step explanations; Practice problems together; Discussion and Q&A;
   Visual: diagrams and whiteboard.
-- Session length: 30, 60 or 90 minutes.
+- Session length: 1 hour on the Free plan; 45 minutes, 1 hour or 2 hours with Pro.
 - In the request form you also give your first name, your year of study (1 to 5) and your
   field: Accounting, Computer Science, Data Science, Economics, Finance, International
   Business, Law, Management, Marketing, Mathematics, Psychology or Other.
@@ -73,7 +74,9 @@ candidates, picks the one it thinks fits best and writes the reason in one sente
 AI is off or does not answer, the rules above decide. The footer of every page shows
 whether AI matching is on.
 
-The match card also shows how many sessions the student has already confirmed.
+The match card also shows how many sessions the student has already confirmed, and says
+"In high demand" when a partner gets more requests than most students. The suggestions are
+the same on the Free plan and on Pro.
 
 ## 5. Session requests
 
@@ -85,13 +88,47 @@ The match card also shows how many sessions the student has already confirmed.
   "declined by partner".
 - In version 0.5 the request is recorded (in BrainBae and in the Google Sheet), but the
   partner is not notified automatically and cannot answer inside the app yet.
+- On the Free plan you can send requests for 3 sessions a month. Pro has no limit, and a Pro
+  request is marked "Pro priority": it goes ahead of Free requests for the same partner.
 - If the automation does not answer, the request is still saved in BrainBae and the
   confirmation screen says so.
 
-## 6. Price
+## 6. Plans and prices
 
-BrainBae is free for students. There is no paid plan and no payment between students:
-you pay back by helping your partner in a subject you are good at.
+BrainBae has two plans. The Pricing page shows both and your current plan.
+
+| | Free | BrainBae Pro |
+|---|---|---|
+| Price | $0 | from $5.00 to $8.99 a month, see below |
+| Sessions | 3 a month | unlimited |
+| Session length | 1 hour only | 45 minutes, 1 hour or 2 hours |
+| Partners in high demand | normal requests | priority: Pro requests go first |
+| Ads | yes | no |
+| Matching and Ask BrainBae | yes | yes |
+
+BrainBae Pro prices (US dollars, one price for the whole period):
+
+| Period | Price | Per month | Saving against paying monthly |
+|---|---|---|---|
+| 1 month | $8.99 | $8.99 | none |
+| 3 months | $23.99 | $8.00 | about 11% |
+| 6 months | $42.99 | $7.17 | about 20% |
+| 9 months (academic year) | $54.99 | $6.11 | about 32% |
+| 1 year | $69.99 | $5.83 | about 35% |
+| 2 years | $119.99 | $5.00 | about 44% |
+
+- How to start Pro: open Pricing, choose a period, click "Go Pro", then "Start Pro".
+- Early access: payments open at launch. Until then starting Pro costs nothing,
+  and BrainBae never asks for card details.
+- You can go back to Free at any time on the Pricing page. When the period ends you are back
+  on Free; nothing renews on its own.
+- The plan is kept in a cookie in the browser where you started it, because there are no
+  accounts yet. In another browser, or after deleting cookies, you are on Free again.
+- Universities can buy a yearly licence so that their students use Pro without paying. The
+  price depends on the number of students; for an offer, contact the BrainBae team.
+- Students never pay each other: you pay back by helping your partner in a subject you are
+  good at.
+- The ads on the Free plan are samples for now; BrainBae has no advertisers yet.
 
 ## 7. Privacy and your data
 
@@ -106,6 +143,8 @@ you pay back by helping your partner in a subject you are good at.
 - Your quiz answers stay in your browser tab and are used to find a match. When AI matching
   is on, the answers (not your name) are sent to Claude to choose the match.
 - All 30 student profiles in version 0.5 are sample data, not real people.
+- A cookie in your browser stores your plan and how many sessions you requested this month.
+  It is needed for the plans to work and is not used for advertising.
 - BrainBae never shares contact details or personal information about students.
 - Ask BrainBae: your chat messages are sent to an AI service (Claude by Anthropic) to write
   the answer. BrainBae does not save the chat; the server keeps the conversation in memory
@@ -118,7 +157,7 @@ you pay back by helping your partner in a subject you are good at.
 2. Help your partner understand the topic. Don't do their homework, tests or graded work
    for them, and don't ask them to do yours. BrainBae supports learning, not cheating.
 3. Only request a session you plan to attend. If you can't come, say so in time.
-4. No money changes hands. The deal is a skill swap.
+4. No money changes hands between students. The deal is a skill swap.
 5. No harassment, discrimination or offensive content.
 6. Keep personal details private until you trust the other person.
 7. If something goes wrong, tell the BrainBae team.
@@ -146,7 +185,7 @@ you pay back by helping your partner in a subject you are good at.
 | Brainly | Q&A between students, AI homework help, expert-verified answers | Free with limits; subscription from 9.99 PLN a month |
 
 BrainBae is different: it matches you with one real student for a live study session, the
-help goes both ways, and it is free.
+help goes both ways, and you can start on the Free plan.
 
 ## 11. Help and safety
 
@@ -158,9 +197,21 @@ help goes both ways, and it is free.
 
 ## 12. Frequently asked questions
 
-Q: Is BrainBae really free?
-A: Yes. There is no fee and no paid plan. Instead of paying, you help your partner in a
-subject you are good at.
+Q: How much does BrainBae cost?
+A: The Free plan costs nothing: 3 one-hour sessions a month, with ads. BrainBae Pro costs
+$8.99 for one month, and less per month for longer periods, for example $54.99 for 9 months
+($6.11 a month).
+
+Q: What do I get with Pro?
+A: Unlimited sessions, sessions of 45 minutes, 1 hour or 2 hours, priority with partners in
+high demand, and no ads.
+
+Q: Do I need a card to start Pro?
+A: No. Payments open at launch. Until then Pro costs you nothing, and BrainBae
+doesn't ask for card details.
+
+Q: Do I pay my study partner?
+A: No. Instead of paying, you help your partner in a subject you are good at.
 
 Q: Is my partner a professional tutor?
 A: No. Your partner is another student who is strong in the subject you need. You help

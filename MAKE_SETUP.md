@@ -91,6 +91,7 @@ curl -X POST "$MAKE_WEBHOOK_URL" -H "Content-Type: application/json" -d '{
 | P session_length | `session_length` |
 | Q language | `language` |
 | R matched_by | `matched_by` |
+| S priority (optional) | `priority` (`pro` for a Pro request, otherwise empty) |
 
 6. Click **OK**, then **Save** (bottom left).
 
@@ -121,7 +122,7 @@ Scenario **BrainBae – read requests from Google Sheets**, 4 modules in a row:
 | # | Module | Settings |
 |---|---|---|
 | 1 | Webhooks › Custom webhook | New webhook `BrainBae read requests` |
-| 2 | Google Sheets › Make an API Call | Same Google connection; URL `spreadsheets/<spreadsheet id>/values/A1:R2000`; Method `GET` |
+| 2 | Google Sheets › Make an API Call | Same Google connection; URL `spreadsheets/<spreadsheet id>/values/A1:R2000` (`A1:S2000` with the priority column); Method `GET` |
 | 3 | JSON › Transform to JSON | Object: `{{2.body}}` |
 | 4 | Webhooks › Webhook response | Status `200`; Body: `{{3.json}}` |
 

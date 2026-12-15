@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body data-plan="{{ plan.id }}">
   <header class="topbar">
     <a class="logo" href="{{ url_for('start') }}">
       <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6c0 2.2 1.2 3.7 2.4 4.8.7.6 1.1 1.4 1.1 2.3V17h5v-.9c0-.9.4-1.7 1.1-2.3C16.8 12.7 18 11.2 18 9a6 6 0 0 0-6-6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 20h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -20,9 +20,12 @@
       {% block nav %}
       <a href="{{ url_for('start') }}#how">How it works</a>
       <a href="{{ url_for('ask_page') }}">Ask BrainBae</a>
+      <a href="{{ url_for('pricing_page') }}">Pricing</a>
       <a href="{{ url_for('requests_page') }}">Requests</a>
       <a href="{{ url_for('check_page') }}">Check</a>
       {% endblock %}
+      <a class="plan-pill free-only" href="{{ url_for('pricing_page') }}">Go Pro</a>
+      <a class="plan-pill is-pro pro-only" href="{{ url_for('pricing_page') }}">Pro</a>
     </nav>
   </header>
   <main class="page">{% block content %}{% endblock %}</main>
@@ -37,6 +40,7 @@
     <span class="status {{ 'on' if make_on else 'off' }}">Make → Google Sheets: {{ 'connected' if make_on else 'not connected' }}</span>
     {% endif %}
   </footer>
+  <script type="application/json" id="plan-data">{{ plan|tojson }}</script>
   <script src="{{ url_for('static', filename='common.js') }}"></script>
   {% if demo_mode %}
   <script src="{{ url_for('static', filename='demo-data.js') }}"></script>

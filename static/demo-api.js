@@ -1,6 +1,7 @@
 // Demo copy only (made by export_demo.py, never loaded by the Flask app).
-// It replaces the two server endpoints with the same rules, run in the browser
+// It replaces the server endpoints with the same rules, run in the browser
 // on the sample data in demo-data.js:
+//   /api/subscribe, /api/cancel -> plans.py (the plan is kept in localStorage)
 //   /api/match    -> matcher.py (rule-based part)
 //   /api/request  -> app.py api_request (checks + new request record)
 // Requests sent here are kept in this browser (localStorage) and shown on the
@@ -39,6 +40,63 @@
 
   function saveLocal(rows) {
     try { localStorage.setItem(KEY, JSON.stringify(rows)); return true; } catch (e) { return false; }
+  }
+
+  // ---- plans.py ---------------------------------------------------------
+
+  const PLAN_KEY = "bb_demo_plan";
+  const LABELS = { 45: "45 min", 60: "1 hour", 120: "2 hours" };
+  const planState = () => {
+    try { return JSON.parse(localStorage.getItem(PLAN_KEY)) || {}; } catch (e) { return {}; }
+  };
+  const savePlan = (state) => {
+    try { localStorage.setItem(PLAN_KEY, JSON.stringify(state)); } catch (e) { /* storage off */ }
+  };
+
+  function currentPlan() {
+    const state = planState();
+    const term = D.terms.find((t) => t.id === state.term) || null;
+    const pro = !!term && state.until >= isoDate(new Date());
+    const month = isoDate(new Date()).slice(0, 7);
+    const used = state.month === month ? state.count : 0;
+    return {
+      id: pro ? "pro" : "free",
+      pro,
+      name: pro ? "BrainBae Pro" : "Free",
+      term: pro ? term : null,
+      until: pro ? new Date(state.until + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "",
+      lengths: pro ? D.allLengths : D.freeLengths,
+      used,
+      limit: pro ? null : D.freeSessions,
+      left: pro ? null : Math.max(0, D.freeSessions - used),
+    };
+  }
+
+  function subscribe(termId) {
+    const term = D.terms.find((t) => t.id === termId);
+    if (!term) return { ok: false, data: { error: "Choose one of the Pro plans." } };
+    const start = new Date();
+    const until = new Date(start.getFullYear(), start.getMonth() + term.months, 1);
+    const lastDay = new Date(until.getFullYear(), until.getMonth() + 1, 0).getDate();
+    until.setDate(Math.min(start.getDate(), lastDay));
+    savePlan({ ...planState(), term: term.id, until: isoDate(until) });
+    return { ok: true, data: { plan: currentPlan() } };
+  }
+
+  function cancelPlan() {
+    const { month, count } = planState();
+    savePlan({ month, count });
+    return { ok: true, data: { plan: currentPlan() } };
+  }
+
+  function countRequest() {
+    const used = currentPlan().used;
+    savePlan({ ...planState(), month: isoDate(new Date()).slice(0, 7), count: used + 1 });
+  }
+
+  function planError(quiz) {
+    if (currentPlan().lengths.includes(Number(quiz.session_length))) return "";
+    return `Sessions of ${LABELS[quiz.session_length]} are part of BrainBae Pro. The Free plan has 1-hour sessions.`;
   }
 
   // ---- matcher.py -------------------------------------------------------
@@ -87,7 +145,7 @@
       .sort((a, b) => b[1].score - a[1].score || a[0].id - b[0].id);
     if (!ranked.length) return null;
     const [s, r] = ranked[0];
-    const past = D.history[s.id] || { confirmed: 0 };
+    const past = D.history[s.id] || { confirmed: 0, total: 0 };
     return {
       student: { id: s.id, first_name: s.first_name, year: s.year, field: s.field },
       they_help: r.they_help,
@@ -99,6 +157,7 @@
       reason: ruleReason(quiz, s, r),
       source: "rules",
       confirmed_sessions: past.confirmed,
+      in_demand: past.total >= D.inDemandRequests,
       candidates_left: ranked.length - 1,
     };
   }
@@ -108,6 +167,10 @@
   function sendRequest(data) {
     const quiz = data.quiz;
     if (!BB.validQuiz(quiz)) return { ok: false, data: { error: "Please take the quiz again." } };
+    const plan = currentPlan();
+    const blocked = planError(quiz) || (plan.left === 0
+      ? `You have used all ${plan.limit} sessions of the Free plan this month. BrainBae Pro has unlimited sessions.` : "");
+    if (blocked) return { ok: false, data: { error: blocked, upgrade: true } };
     const partner = byId.get(data.partner_id);
     if (!partner) return { ok: false, data: { error: "Unknown study partner." } };
 
@@ -160,20 +223,30 @@
       session_length: quiz.session_length,
       language: (rules.languages.length ? rules.languages : quiz.languages)[0],
       matched_by: data.matched_by === "ai" ? "ai" : "rules",
+      priority: plan.pro ? "pro" : "",
     };
     local.push(record);
     saveLocal(local);
-    return { ok: true, data: { request: record, make: "demo" } };
+    countRequest();
+    return { ok: true, data: { request: record, make: "demo", plan: currentPlan() } };
   }
 
   const serverPost = BB.post;
   BB.post = async (url, body) => {
-    if (url === "/api/match") return { ok: true, data: { match: findMatch(body, body.exclude || []) } };
+    if (url === "/api/match") {
+      const blocked = planError(body);
+      if (blocked) return { ok: false, data: { error: blocked, upgrade: true } };
+      return { ok: true, data: { match: findMatch(body, body.exclude || []) } };
+    }
+    if (url === "/api/subscribe") return subscribe(body.term);
+    if (url === "/api/cancel") return cancelPlan();
     if (url === "/api/request") return sendRequest(body);
     return serverPost(url, body);
   };
 
   // ---- page tweaks -----------------------------------------------------------
+
+  BB.applyPlan(currentPlan());  // the pages were exported on the Free plan
 
   // Request page: the date range follows today's date, not the export date.
   const dateInput = document.getElementById("date");
@@ -207,6 +280,13 @@
       const status = document.createElement("span");
       status.className = "status-chip s-pending";
       status.textContent = r.status;
+      const statusParts = [status];
+      if (r.priority === "pro") {
+        const tag = document.createElement("span");
+        tag.className = "pro-tag";
+        tag.textContent = "Pro priority";
+        statusParts.push(" ", tag);
+      }
       const slots = [r.time_slot_1, r.time_slot_2, r.time_slot_3].filter(Boolean).join(" / ");
       tr.append(
         cell("ID", id),
@@ -216,7 +296,7 @@
         cell("Subject", r.subject),
         cell("Score", String(r.match_score)),
         cell("Session", r.session_date, document.createElement("br"), small(`${slots} · ${r.session_length} min`)),
-        cell("Status", status),
+        cell("Status", ...statusParts),
       );
       tr.children[1].className = "nowrap";
       tr.children[5].className = "num";

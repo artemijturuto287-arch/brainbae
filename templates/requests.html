@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_ad.html" import ad with context %}
 {% block title %}BrainBae – Session requests{% endblock %}
 
 {% block content %}
@@ -15,6 +16,8 @@
   <div class="stat card"><strong>{{ counts['pending'] }}</strong><span>pending</span></div>
   <div class="stat card"><strong>{{ counts['declined by partner'] }}</strong><span>declined</span></div>
 </div>
+
+{{ ad(2) }}
 
 <div class="card table-card">
   <table class="table stack">
@@ -34,7 +37,7 @@
           {% if r.session_date %}{{ r.session_date }}<br><span class="muted small">{{ [r.time_slot_1, r.time_slot_2, r.time_slot_3]|select|join(' / ') }}{% if r.session_length %} · {{ r.session_length }} min{% endif %}</span>
           {% else %}<span class="muted">—</span>{% endif %}
         </td>
-        <td data-l="Status"><span class="status-chip s-{{ r.status|replace(' ', '-') }}">{{ r.status }}</span></td>
+        <td data-l="Status"><span class="status-chip s-{{ r.status|replace(' ', '-') }}">{{ r.status }}</span>{% if r.priority == 'pro' %} <span class="pro-tag">Pro priority</span>{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>

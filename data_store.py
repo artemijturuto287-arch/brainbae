@@ -35,6 +35,8 @@ REQUEST_COLUMNS = [
     # new in version 0.5 (the session request screen):
     "session_date", "time_slot_1", "time_slot_2", "time_slot_3",
     "session_length", "language", "matched_by",
+    # "pro" when the request was sent with BrainBae Pro (answered first):
+    "priority",
 ]
 
 _write_lock = threading.Lock()

@@ -24,6 +24,7 @@ The first 11 columns are the columns of our Excel; R001–R034 were copied from 
 - `timestamp`: only the date was copied (the time of day was cut off in our copy).
 - `session_date`, `time_slot_1–3`, `session_length`, `language`, `matched_by`: new in 0.5,
   filled for requests sent from the app, empty for the history.
+- `priority`: `pro` when the request was sent with BrainBae Pro, otherwise empty.
 - The `status` of past requests is used in matching: partners who declined many
   requests lose up to 10 points.
 

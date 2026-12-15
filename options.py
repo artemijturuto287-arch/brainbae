@@ -33,7 +33,7 @@ STUDY_STYLES = [
     "Visual: diagrams and whiteboard",
 ]
 
-SESSION_LENGTHS = [30, 60, 90]  # minutes
+SESSION_LENGTHS = [45, 60, 120]  # minutes; Free has 60 only (see plans.py)
 
 FIELDS = [
     "Accounting",

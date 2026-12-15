@@ -50,6 +50,8 @@
       <small class="muted" id="privacy"></small>
     </fieldset>
 
+    <p class="plan-line free-only" id="plan-line"><span data-plan-left></span> <a href="{{ url_for('pricing_page') }}">Go Pro for unlimited sessions</a></p>
+    <p class="plan-line pro-only">BrainBae Pro: unlimited sessions, and this request gets priority.</p>
     <p class="form-error" id="error" role="alert" hidden></p>
     <div class="match-actions">
       <button type="submit" class="btn btn-primary btn-lg" id="send">Send request</button>
@@ -62,6 +64,7 @@
     <h1 class="page-title" id="done-title"></h1>
     <dl class="summary" id="done-summary"></dl>
     <p class="sync" id="sync"></p>
+    <p class="plan-line free-only"><span data-plan-left></span> <a href="{{ url_for('pricing_page') }}">See plans</a></p>
     <div class="match-actions">
       <a class="btn btn-primary" href="{{ url_for('requests_page') }}">See all requests</a>
       <a class="btn btn-outline" href="{{ url_for('quiz_page') }}">Find another study buddy</a>

@@ -41,6 +41,14 @@ function setup() {
   }
 }
 
+// Free plan: no sessions left this month.
+function checkPlan() {
+  if (BB.plan.left !== 0) return;
+  el("plan-line").classList.add("is-empty");
+  el("title").after(el("plan-line"));  // say it before the form is filled in
+  el("send").disabled = true;
+}
+
 function slotsChosen() {
   return slotSelects.map((s) => s.value).filter(Boolean);
 }
@@ -97,6 +105,7 @@ el("request-form").addEventListener("submit", async (e) => {
     });
     if (!ok) throw new Error(data.error || "The request could not be sent.");
 
+    if (data.plan) BB.applyPlan(data.plan);
     const r = data.request;
     const times = [r.time_slot_1, r.time_slot_2, r.time_slot_3].filter(Boolean)
       .map((t) => `${t}–${BB.addMinutes(t, r.session_length)}`).join(" or ");
@@ -108,6 +117,7 @@ el("request-form").addEventListener("submit", async (e) => {
       ["Possible times", times],
       ["Language", r.language],
       ["Status", `${r.status} – ${r.partner_first_name} confirms one of the times`],
+      ...(r.priority === "pro" ? [["Priority", "Pro request: goes ahead of Free requests"]] : []),
     ]);
     el("sync").textContent = SYNC_TEXT[data.make] || SYNC_TEXT.failed;
     el("sync").className = "sync " + (data.make === "sent" ? "ok" : "warn");
@@ -124,4 +134,7 @@ el("request-form").addEventListener("submit", async (e) => {
   }
 });
 
-if (BB.validQuiz(quiz) && match) setup();
+if (BB.validQuiz(quiz) && match) {
+  setup();
+  checkPlan();
+}

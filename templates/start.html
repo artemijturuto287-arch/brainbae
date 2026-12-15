@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% from "_ad.html" import ad with context %}
 {% block title %}BrainBae – Find your study buddy{% endblock %}
 
 {% block content %}
 <section class="hero">
   <div class="hero-text">
     <h1>Find your study buddy.</h1>
-    <p class="lead">Get matched with a student who is strong where you struggle – and help them back. Free, because you swap skills, not money.</p>
+    <p class="lead">Get matched with a student who is strong where you struggle – and help them back. You swap skills, not money.</p>
     <div class="hero-actions">
       <a class="btn btn-primary btn-lg" href="{{ url_for('quiz_page') }}">Take the quick quiz</a>
       <a class="text-link" href="#how">How matching works</a>
@@ -63,4 +64,13 @@
   </ol>
   <p class="muted small">Blue = {{ 'AI step' if ai_on else 'automatic step' }} · Orange = your decision (as in our process diagram). Video sessions, points and streaks come in the final version.</p>
 </section>
+
+<section class="plan-teaser card free-only">
+  <div>
+    <h2>Start on Free, go Pro for more</h2>
+    <p class="muted">Free: {{ free_limit }} one-hour sessions a month, with ads. Pro: unlimited sessions of 45 minutes to 2 hours, priority with the most wanted partners, and no ads. From $5.00 a month.</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('pricing_page') }}">See plans and prices</a>
+</section>
+{{ ad(0) }}
 {% endblock %}

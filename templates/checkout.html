@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}BrainBae – Start Pro{% endblock %}
+
+{% block content %}
+<div class="checkout-layout" id="checkout">
+  <section class="card">
+    <h1 class="page-title">Start BrainBae Pro</h1>
+    <label class="field">Your plan
+      <select id="term">
+        {% for t in terms %}
+        <option value="{{ t.id }}" data-name="{{ t.name }}" data-price="{{ t.price }}" data-month="{{ t.per_month }}" data-saves="{{ t.saves }}" data-discount="{{ t.discount }}"{{ ' selected' if t.id == default_term }}>{{ t.name }} – ${{ t.price }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <h2 class="checkout-sub">What you get</h2>
+    <ul class="ticks">
+      <li>Unlimited sessions</li>
+      <li>Sessions of 45 min, 1 hour or 2 hours</li>
+      <li>Priority with partners in high demand</li>
+      <li>No ads</li>
+    </ul>
+    <p class="early"><strong>Early access.</strong> Payments open at launch. Until then Pro costs you nothing. We don't ask for a card, so you can't be charged.</p>
+  </section>
+
+  <aside class="card order">
+    <h2>Order summary</h2>
+    <dl class="order-lines">
+      <div><dt id="o-name"></dt><dd id="o-price"></dd></div>
+      <div class="muted"><dt>Price per month</dt><dd id="o-month"></dd></div>
+      <div class="order-save" id="o-save-row"><dt>You save</dt><dd id="o-save"></dd></div>
+      <div><dt>Early access</dt><dd id="o-early"></dd></div>
+      <div class="order-total"><dt>Due today</dt><dd>$0.00</dd></div>
+    </dl>
+    <p class="form-error" id="error" role="alert" hidden></p>
+    <button type="button" class="btn btn-primary btn-lg" id="start">Start Pro</button>
+    <a class="text-link small" href="{{ url_for('pricing_page') }}">Compare plans</a>
+  </aside>
+</div>
+
+<section class="card done-card" id="done" hidden>
+  <div class="done-icon" aria-hidden="true">✓</div>
+  <h1 class="page-title" id="done-title" tabindex="-1">Welcome to BrainBae Pro</h1>
+  <p>Your plan: <strong data-plan-term></strong>, active until <strong data-plan-until></strong>. The ads are gone, and every session length is open.</p>
+  <div class="match-actions">
+    <a class="btn btn-primary" href="{{ url_for('quiz_page') }}">Find a study buddy</a>
+    <a class="btn btn-outline" href="{{ url_for('pricing_page') }}">See my plan</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='checkout.js') }}"></script>
+{% endblock %}

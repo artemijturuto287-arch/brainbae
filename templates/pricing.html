@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}BrainBae – Plans and prices{% endblock %}
+
+{% block content %}
+<h1 class="page-title plans-title">Plans and prices</h1>
+<p class="lead">Start on Free. Go Pro when you need more sessions, more time, or the partner everyone asks for.</p>
+
+<section class="card my-plan pro-only" aria-live="polite">
+  <div>
+    <h2>You're on BrainBae Pro</h2>
+    <p class="muted"><span data-plan-term></span> · active until <span data-plan-until></span></p>
+  </div>
+  <button type="button" class="btn btn-outline" id="cancel">Go back to Free</button>
+</section>
+
+<div class="plans">
+  <section class="card plan">
+    <h2>Free</h2>
+    <p class="plan-price"><strong>$0</strong></p>
+    <p class="muted">For a session now and then.</p>
+    <ul class="ticks">
+      <li>{{ free_limit }} sessions a month</li>
+      <li>1-hour sessions</li>
+      <li>Matching on subjects, time, language and study style</li>
+      <li>Ask BrainBae, our help assistant</li>
+      <li class="no">With ads</li>
+    </ul>
+    <a class="btn btn-outline btn-lg" href="{{ url_for('quiz_page') }}">Take the quick quiz</a>
+  </section>
+
+  <section class="card plan plan-pro">
+    <h2>BrainBae Pro</h2>
+    <p class="plan-price"><strong>$<span id="per-month"></span></strong> a month</p>
+    <p class="muted" id="term-total"></p>
+    <ul class="ticks">
+      <li>Unlimited sessions</li>
+      <li>You choose the length: 45 min, 1 hour or 2 hours</li>
+      <li>Priority with partners in high demand</li>
+      <li>No ads</li>
+      <li>Everything in Free</li>
+    </ul>
+    <fieldset class="terms" id="terms">
+      <legend>Choose how long</legend>
+      {% for t in terms %}
+      <label class="term">
+        <input type="radio" name="term" value="{{ t.id }}" data-name="{{ t.name }}" data-price="{{ t.price }}" data-month="{{ t.per_month }}" data-months="{{ t.months }}"{{ ' checked' if t.id == default_term }}>
+        <span>
+          <span class="term-name">{{ t.name }}{% if t.tag %} <em>{{ t.tag }}</em>{% endif %}</span>
+          <span class="term-price">${{ t.price }}</span>
+          <span class="term-save">{% if t.discount %}save {{ t.discount }}%{% endif %}</span>
+        </span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <a class="btn btn-primary btn-lg" id="go-pro" href="{{ url_for('checkout_page') }}"><span class="free-only">Go Pro</span><span class="pro-only">Change my plan</span></a>
+    <p class="muted small">Early access: payments open at launch. Until then Pro costs you nothing, and we don't ask for a card.</p>
+  </section>
+</div>
+
+<section class="card uni">
+  <h2>For universities</h2>
+  <p>Give your students BrainBae Pro: they use it without paying, without ads and without limits. The price of a yearly licence depends on the number of students. To get an offer, contact the BrainBae team at Kozminski University.</p>
+</section>
+
+<h2 class="section-title">Good to know</h2>
+<div class="faq">
+  <details class="card faq-item"><summary>Do I pay my study partner?</summary><p>No. Help between students is a skill swap: you explain what you are good at, and your partner does the same for you. The subscription is for the BrainBae app.</p></details>
+  <details class="card faq-item"><summary>What does priority mean?</summary><p>Some partners get far more requests than others. A Pro request is marked as priority, so it goes ahead of Free requests for the same partner. The match itself is the same on both plans: nobody gets a worse suggestion on Free.</p></details>
+  <details class="card faq-item"><summary>Can I go back to Free?</summary><p>Yes, at any time, with one click on this page.</p></details>
+  <details class="card faq-item"><summary>What happens when Pro ends?</summary><p>You are back on the Free plan. Nothing renews on its own.</p></details>
+</div>
+<p class="muted small">Prices in US dollars. Savings compared with paying month by month.</p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='pricing.js') }}"></script>
+{% endblock %}

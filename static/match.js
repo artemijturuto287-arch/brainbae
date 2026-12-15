@@ -42,6 +42,8 @@ function render(match) {
   el("source").textContent = match.source === "ai"
     ? "Suggested by AI from our student data. Nothing happens until you send a request."
     : "Suggested by BrainBae's matching rules (AI not connected). Nothing happens until you send a request.";
+  el("demand").hidden = !match.in_demand;
+  el("demand-text").textContent = `${s.first_name} gets more requests than most students.`;
   el("another").disabled = match.candidates_left === 0;
   el("another").title = match.candidates_left === 0 ? "This is the last student who fits your answers" : "";
   const card = el("match-card");
@@ -51,7 +53,8 @@ function render(match) {
   view("result");
 }
 
-function empty(title, text) {
+function empty(title, text, upgrade = false) {
+  el("empty-upgrade").hidden = !upgrade;
   el("empty-title").textContent = title;
   el("empty-text").textContent = text;
   view("empty");
@@ -61,6 +64,7 @@ async function loadMatch() {
   view("loading");
   try {
     const { ok, data } = await BB.post("/api/match", { ...quiz, exclude: shown });
+    if (!ok && data.upgrade) return empty("This session length needs Pro", data.error, true);
     if (!ok) return empty("Something is missing", data.error || "Please check your answers.");
     if (!data.match) {
       return empty(

@@ -30,6 +30,7 @@ log = logging.getLogger("brainbae.matcher")
 
 MODEL = os.environ.get("BRAINBAE_MODEL", "claude-opus-5-5")
 AI_CANDIDATES = 8  # how many top rule-based candidates the AI chooses from
+IN_DEMAND_REQUESTS = 4  # a partner with this many requests is "in high demand"
 
 
 def _overlap(mine, theirs):
@@ -113,7 +114,7 @@ class AIMatch(BaseModel):
     reason: str
 
 
-SYSTEM_PROMPT = """You are the matching assistant of BrainBae, a free peer-learning web app \
+SYSTEM_PROMPT = """You are the matching assistant of BrainBae, a peer-learning web app \
 for university students. BrainBae pairs a student who struggles in a subject with a student \
 who is strong in it, so they can help each other (a skill barter).
 
@@ -259,5 +260,6 @@ def find_match(quiz, exclude_ids=(), use_ai=True):
         "reason": reason,
         "source": source,
         "confirmed_sessions": past["confirmed"],
+        "in_demand": past["total"] >= IN_DEMAND_REQUESTS,
         "candidates_left": len(ranked) - 1,
     }

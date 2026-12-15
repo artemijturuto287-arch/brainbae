@@ -2,9 +2,9 @@
 
     python export_demo.py        ->  demo_site/  (open demo_site/index.html)
 
-Every page is rendered by the Flask app in "demo mode". The two server
-endpoints are replaced by static/demo-api.js, which runs the same matching
-rules on the sample data written to static/demo-data.js. The demo cannot call
+Every page is rendered by the Flask app in "demo mode". The server
+endpoints are replaced by static/demo-api.js, which runs the same matching and
+plan rules on the sample data written to static/demo-data.js. The demo cannot call
 the AI or Make: requests sent from it stay in the visitor's browser.
 The full app (python app.py, or the Render deployment) does both.
 """
@@ -14,8 +14,10 @@ import re
 import shutil
 from pathlib import Path
 
+import plans
 from app import MAX_DAYS_AHEAD, app
 from data_store import load_requests, load_students, partner_history
+from matcher import IN_DEMAND_REQUESTS
 from options import FIELDS, TIME_SLOTS, YEARS
 
 ROOT = Path(__file__).parent
@@ -29,6 +31,8 @@ PAGES = {
     "/requests": "requests.html",
     "/check": "check.html",
     "/ask": "ask.html",
+    "/pricing": "pricing.html",
+    "/checkout": "checkout.html",
 }
 
 # Client scripts that redirect between screens.
@@ -65,6 +69,11 @@ def demo_data():
         "years": YEARS,
         "fields": FIELDS,
         "maxDaysAhead": MAX_DAYS_AHEAD,
+        "inDemandRequests": IN_DEMAND_REQUESTS,
+        "terms": plans.TERMS,
+        "freeSessions": plans.FREE_SESSIONS_PER_MONTH,
+        "freeLengths": plans.FREE_LENGTHS,
+        "allLengths": plans.ALL_LENGTHS,
     }
 
 
