@@ -95,7 +95,8 @@ the same on the Free plan and on Pro.
 
 ## 6. Plans and prices
 
-BrainBae has two plans. The Pricing page shows both and your current plan.
+BrainBae is a paid app with a limited Free plan to start with. The Pricing page shows both
+plans and your current one.
 
 | | Free | BrainBae Pro |
 |---|---|---|
@@ -196,6 +197,11 @@ help goes both ways, and you can start on the Free plan.
   the whole EU).
 
 ## 12. Frequently asked questions
+
+Q: Is BrainBae free?
+A: Not completely. There is a Free plan with limits (3 one-hour sessions a month, with ads).
+The full version, BrainBae Pro, is a paid subscription from $5.00 to $8.99 a month. What is
+always free of charge is the help itself: students swap skills and don't pay each other.
 
 Q: How much does BrainBae cost?
 A: The Free plan costs nothing: 3 one-hour sessions a month, with ads. BrainBae Pro costs
