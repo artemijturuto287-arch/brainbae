@@ -29,3 +29,11 @@ id,first_name,year,field,can_help,need_help,availability,languages,study_style,s
 28,Mei,1,International Business,Macroeconomics;Microeconomics;Marketing,Accounting;Statistics,Afternoons;Weekends,English;Italian,Visual: diagrams and whiteboard,60
 29,Anna,4,Mathematics,Mathematics;Statistics;Data Analysis,Academic Writing;English,Mornings;Weekends,Polish;English;Ukrainian,Step-by-step explanations,120
 30,Yusuf,2,Law,Business Law;English,Finance;Accounting,Mornings;Afternoons,English;French,Discussion and Q&A,60
+31,Camille,3,International Business,French;English,Mathematics;Statistics,Afternoons;Evenings,French;English,Discussion and Q&A,60
+32,Theo,2,Law,French;Academic Writing,Mathematics;Microeconomics,Mornings;Weekends,French;English,Step-by-step explanations,60
+33,Filip,3,Computer Science,Programming in Python;Web Development,Mathematics;German,Evenings;Weekends,Polish;English,Step-by-step explanations,60
+34,Priya,4,Computer Science,Web Development;Programming in Python;Data Analysis,Management;Finance,Mornings;Evenings,English,Practice problems together,60
+35,Nadia,2,Computer Science,Programming in Python;Mathematics,French;Data Analysis,Mornings;Afternoons,English;Ukrainian,Visual: diagrams and whiteboard,60
+36,Samuel,3,Marketing,Web Development;Marketing,French;Accounting,Afternoons;Evenings,English;German,Discussion and Q&A,60
+37,Elif,3,Data Science,Programming in Python;Statistics,Macroeconomics;Web Development,Evenings;Weekends,English;German,Step-by-step explanations,60
+38,Marco,2,Economics,French;Macroeconomics,Mathematics;Web Development,Afternoons;Evenings,Italian;French;English,Practice problems together,60

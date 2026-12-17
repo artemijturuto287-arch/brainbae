@@ -4,7 +4,7 @@ All data is sample data: no real students. Lists inside one cell are separated b
 Each file may be replaced by an Excel file with the same name (`students.xlsx`,
 `session_requests.xlsx`); a title row above the header is skipped.
 
-## students.csv – 30 profiles
+## students.csv – 38 profiles
 
 `id, first_name, year, field, can_help, need_help, availability, languages, study_style, session_length`
 
@@ -13,6 +13,7 @@ Each file may be replaced by an Excel file with the same name (`students.xlsx`,
 | 1–8 | Maya, Jonas, Aisha, Tomasz, Lena, Kofi, Sofia, Ravi | The partners in our Excel "brainbae_session_requests". Their `can_help` covers every subject they were asked for there. |
 | 9–24 | Sara, Nina, Julia, Emma, Leon, Ben, Zuzanna, Ola, Marta, Lukas, Iga, Hannah, Chloe, Wiktor, Oskar, Mateo | The requesters in the same Excel, with the year and field of their profile. |
 | 25–30 | Zofia, Oliver, Daniel, Mei, Anna, Yusuf | Extra profiles to reach about 30 students (our v0.5 goal) and to cover Ukrainian, the one quiz language nobody from the Excel speaks. |
+| 31–38 | Camille, Theo, Filip, Priya, Nadia, Samuel, Elif, Marco | Added on 17 December 2026 after the user feedback: more partners for programming (5 → 9 for Python, plus the new subject Web Development) and the new subject French, with partners who need Mathematics back. |
 
 The Excel has only names, year, field and subjects. We filled in availability,
 languages, study style and session length (the quiz questions) ourselves.
@@ -55,6 +56,17 @@ the name, and every other student got a first name of their own.
 
 The same names were changed in the Google Sheet. Nothing else in these rows changed.
 Now every first name stands for one student; the data checks show no warning.
+
+### Test requests left out
+
+R039 and R040 were our own tests with keyboard-mash names. They are still rows in the Google
+Sheet, but the app skips them when it reads the sheet back (`TEST_REQUESTS` in
+`data_store.py`).
+
+## practice.json – ready-made practice tasks
+
+One set per quiz subject: a key idea and three tasks with a hint. Shown when the AI is off or
+does not answer, and in the demo copy. The Check page warns if a subject has no set.
 
 ## test_profiles.csv – 5 test cases
 

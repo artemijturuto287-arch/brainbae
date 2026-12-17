@@ -6,14 +6,14 @@ barter). The app has a Free plan with ads and a paid plan, BrainBae Pro.
 
 **Live app:** https://brainbae.onrender.com · **Code:** https://github.com/artemijturuto287-arch/brainbae
 
-**Stack:** Python 3.9+ · Flask · HTML/CSS/JavaScript · Claude API (AI matching and the
-Ask BrainBae assistant) · Make + Google Sheets (automation).
+**Stack:** Python 3.9+ · Flask · HTML/CSS/JavaScript · Claude API (AI matching, practice
+tasks and the Ask BrainBae assistant) · Make + Google Sheets (automation).
 
 ## What works in 0.5 (project 5.1, part 2)
 
 | Step | What it is in the app |
 |---|---|
-| 1. Prepare data | `data/students.csv` (30 profiles), `data/session_requests.csv` (R001–R034 from our Excel), `data/test_profiles.csv` (5 test cases). See `data/README.md`. |
+| 1. Prepare data | `data/students.csv` (38 profiles), `data/session_requests.csv` (R001–R034 from our Excel), `data/test_profiles.csv` (5 test cases). See `data/README.md`. |
 | 2. Connect the data | Every screen reads the data files: the quiz options, the matching (profiles + each partner's request history), the Requests page, the Check page. New requests are written back to `data/session_requests.csv`. |
 | 3. Automation | Each new request is sent to a Make webhook, and the Make scenario adds it as a row in the Google Sheet `brainbae_session_requests`. See `MAKE_SETUP.md`. |
 | 4. Check the results | `/check` page and `python check_matches.py`: 5 test profiles get the expected partner, plus automatic data checks. |
@@ -26,7 +26,8 @@ Ask BrainBae assistant) · Make + Google Sheets (automation).
 3. **Match** (`/match`) – one suggested partner with a score (0–100), a one-sentence reason
    and **Show another match**.
 4. **Session request** (`/request`) – subject, a date and 1–3 possible start times, plus
-   first name, year and field (nothing else is shared).
+   first name, year and field (nothing else is shared). After sending: a key idea and three
+   practice tasks for the subject.
 5. **Requests** (`/requests`) – all requests, newest first, with totals.
 6. **Check** (`/check`) – test profiles and data checks; with the AI on, also the size of the
    assistant's prompt against the context window and its token use.
@@ -50,6 +51,18 @@ A shared language is required. Then each student gets a score out of 100:
 
 With an `ANTHROPIC_API_KEY`, Claude picks the best of the top 8 candidates and writes
 the reason; without a key, or if the AI call fails, the top rule-based match is used.
+
+### Practice tasks
+
+Added after the user feedback ("having more practice or explanations there would make a huge
+difference"). When a request is sent, and when no partner fits, the student gets one key
+idea and three short tasks with hints (`practice.py`, `POST /api/practice`).
+
+- With an `ANTHROPIC_API_KEY`, Claude writes them for the subject and level (years 1–2 or
+  3–5). If the AI is off, fails or needs more than 20 seconds, the ready-made set from
+  `data/practice.json` is shown, so this step never ends in an error.
+- The only input is a subject from our list and the level: no free text, no personal data.
+- Each AI set is kept in memory: at most 2 AI calls per subject after a server start.
 
 ### Plans: Free and Pro
 
@@ -125,7 +138,7 @@ in this folder (never committed):
 |---|---|
 | `MAKE_WEBHOOK_URL` | Make webhook address: turns on the Google Sheets automation (`MAKE_SETUP.md`) |
 | `MAKE_READ_URL` | Make read-back webhook: after a restart, missing requests are added back from the sheet (`MAKE_SETUP.md`, step 7) |
-| `ANTHROPIC_API_KEY` | Turns on AI matching and the Ask BrainBae chat |
+| `ANTHROPIC_API_KEY` | Turns on AI matching, AI practice tasks and the Ask BrainBae chat |
 | `BRAINBAE_MODEL` | Claude model (default `claude-opus-5-5`) |
 | `BRAINBAE_CHAT_DAILY_LIMIT` | Most chat messages per day (default 200) |
 | `BRAINBAE_SECRET_KEY` | Optional: key that signs the plan cookie. Without it, the key is derived from another secret of the server |
@@ -176,10 +189,11 @@ no AI or Make. Use it when the server is not available.
 
 | File | What it does |
 |---|---|
-| `app.py` | Flask server: screens, `/api/match`, `/api/request`, `/api/ask`, `/api/subscribe`, `/api/cancel` |
+| `app.py` | Flask server: screens, `/api/match`, `/api/request`, `/api/practice`, `/api/ask`, `/api/subscribe`, `/api/cancel` |
 | `assistant.py` | Ask BrainBae: the chat with Claude and its limits |
 | `prompts/ask_brainbae.md` | The assistant's instructions |
 | `data/knowledge_base.md` | Everything the assistant may use to answer |
+| `practice.py` | Key idea and practice tasks for a subject (AI or ready-made) |
 | `plans.py` | Free and Pro plans: prices, limits, the visitor's plan |
 | `matcher.py` | Rule-based scoring + AI choice with Claude |
 | `data_store.py` | Reads the CSV/Excel data, saves requests, data checks |

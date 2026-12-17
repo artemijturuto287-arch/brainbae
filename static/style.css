@@ -358,6 +358,21 @@ legend { display: flex; align-items: center; gap: 10px; font: 600 18px "Poppins"
 .faq-item summary { cursor: pointer; font-weight: 600; }
 .faq-item p { margin: 10px 0 0; }
 
+/* ---------- practice tasks ---------- */
+.request-main { display: grid; gap: 24px; }
+.practice h2 { font-size: 22px; margin-bottom: 6px; }
+.practice-wait { display: flex; align-items: center; gap: 14px; }
+.practice-wait .spinner { width: 28px; height: 28px; margin: 0; flex: none; }
+.practice-tasks { margin: 20px 0 0; padding: 0; list-style: none; counter-reset: task; }
+.practice-tasks li { counter-increment: task; position: relative; padding: 18px 0 18px 46px; border-top: 1px solid var(--line); }
+.practice-tasks li::before { content: counter(task); position: absolute; left: 0; top: 16px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--indigo-soft); color: var(--indigo); font-weight: 700; }
+.practice-tasks h3 { font-size: 17px; margin-bottom: 4px; }
+.practice-tasks p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.practice-tasks details { margin-top: 8px; }
+.practice-tasks summary { display: inline-block; padding: 6px 0; cursor: pointer; color: var(--indigo); font-weight: 600; font-size: 15px; }
+.practice-tasks details p { color: var(--muted); }
+#empty:not([hidden]) { padding: 48px 0; }
+
 /* ---------- plans: Free and Pro ---------- */
 [data-plan="pro"] .free-only, [data-plan="free"] .pro-only { display: none !important; }
 .plan-pill { padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--indigo); }

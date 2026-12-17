@@ -15,6 +15,7 @@ API used by the screens:
   POST /api/match     quiz answers -> best partner, score, reason
   POST /api/request   session request -> saved to CSV + sent to Make
   POST /api/ask       help chat message -> answer
+  POST /api/practice  subject -> key idea and three practice tasks (AI, or a ready set)
   POST /api/subscribe plan term -> Pro starts (signed cookie)
   POST /api/cancel    back to the Free plan
 
@@ -44,6 +45,7 @@ from data_store import (add_missing_requests, data_checks, load_requests, load_s
 from matcher import _ai_client, find_match, rule_score
 from options import (FIELDS, LANGUAGES, SESSION_LENGTHS, STUDY_STYLES, SUBJECTS, TIME_SLOTS,
                      TIMES, YEARS)
+from practice import practice_for
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("brainbae.app")
@@ -60,6 +62,12 @@ app.config.update(
 
 MAX_DAYS_AHEAD = 60
 NAME_RE = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿĀ-žА-яЁё' -]{1,40}$")
+
+
+def json_body():
+    """The JSON object sent by the page; {} when it is missing or not an object."""
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
 
 
 def _pick_list(value, allowed):
@@ -222,7 +230,7 @@ def check_page():
 
 @app.post("/api/match")
 def api_match():
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     quiz, errors = clean_quiz(data)
     if errors:
         return jsonify(error=" ".join(errors)), 400
@@ -253,7 +261,7 @@ def visitor_address():
 
 @app.post("/api/ask")
 def api_ask():
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     visitor, _ = visitor_address()
     try:
         result = assistant.ask(data.get("conversation_id"), data.get("message"), visitor)
@@ -262,9 +270,18 @@ def api_ask():
     return jsonify(result)
 
 
+@app.post("/api/practice")
+def api_practice():
+    data = json_body()
+    subject, year = data.get("subject"), data.get("year")
+    if subject not in SUBJECTS:
+        return jsonify(error="Choose one of the subjects in the quiz."), 400
+    return jsonify(practice=practice_for(subject, year if year in YEARS else YEARS[0]))
+
+
 @app.post("/api/subscribe")
 def api_subscribe():
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     plan = plans.subscribe(session, data.get("term"))
     if plan is None:
         return jsonify(error="Choose one of the Pro plans."), 400
@@ -279,7 +296,7 @@ def api_cancel():
 
 @app.post("/api/request")
 def api_request():
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     quiz, errors = clean_quiz(data.get("quiz") or {})
     if errors:
         return jsonify(error="Please take the quiz again: " + " ".join(errors)), 400

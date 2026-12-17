@@ -17,6 +17,8 @@
       <a class="btn btn-outline" id="empty-upgrade" href="{{ url_for('pricing_page') }}" hidden>See plans</a>
     </div>
 
+    {% include "_practice.html" %}
+
     <div id="result" hidden>
       <h1 class="page-title">We found your study buddy!</h1>
 
@@ -77,5 +79,6 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='practice.js') }}"></script>
 <script src="{{ url_for('static', filename='match.js') }}"></script>
 {% endblock %}

@@ -33,6 +33,8 @@ Who it is for:
    pick a subject, a date and one to three time slots and send a session request.
 4. **Saved automatically.** Every request gets an id (R001, R002, ...) and is added as a new
    row to the team's Google Sheet by an automation built in Make.
+5. **Get ready.** Right after you send a request, BrainBae shows a key idea and three short
+   practice tasks for your subject (see section 5).
 
 The Requests page lists all requests with totals per status. The Check page shows the
 results of the five test profiles and the automatic data checks.
@@ -44,8 +46,8 @@ points and streaks.
 ## 3. The quiz: allowed answers
 
 - Subjects (need help / can help): Accounting, Academic Writing, Business Law, Data
-  Analysis, English, Finance, German, Macroeconomics, Management, Marketing, Mathematics,
-  Microeconomics, Programming in Python, Statistics.
+  Analysis, English, Finance, French, German, Macroeconomics, Management, Marketing,
+  Mathematics, Microeconomics, Programming in Python, Statistics, Web Development.
 - When you can meet: Mornings, Afternoons, Evenings, Weekends.
 - Languages: English, Polish, German, Spanish, French, Italian, Ukrainian.
 - Study style: Step-by-step explanations; Practice problems together; Discussion and Q&A;
@@ -93,6 +95,18 @@ the same on the Free plan and on Pro.
 - If the automation does not answer, the request is still saved in BrainBae and the
   confirmation screen says so.
 
+Practice tasks:
+
+- After you send a request, the confirmation screen shows one key idea and three short tasks
+  for your subject, each with a hint. You do them alone, about 15 minutes in total.
+- They also appear on the match screen when no partner fits your answers, so you can still
+  practise.
+- When the AI is on, Claude writes the tasks for your subject and year; otherwise you get
+  ready-made tasks by the BrainBae team. AI can make mistakes, so check your answers with
+  your partner. BrainBae does not show solutions and does not grade your answers.
+- They are on both plans. BrainBae has no courses or lessons of its own: the learning happens
+  with your study partner.
+
 ## 6. Plans and prices
 
 BrainBae is a paid app with a limited Free plan to start with. The Pricing page shows both
@@ -105,7 +119,7 @@ plans and your current one.
 | Session length | 1 hour only | 45 minutes, 1 hour or 2 hours |
 | Partners in high demand | normal requests | priority: Pro requests go first |
 | Ads | yes | no |
-| Matching and Ask BrainBae | yes | yes |
+| Matching, practice tasks and Ask BrainBae | yes | yes |
 
 BrainBae Pro prices (US dollars, one price for the whole period):
 
@@ -143,7 +157,9 @@ BrainBae Pro prices (US dollars, one price for the whole period):
   anyone who opens it, so use only your first name.
 - Your quiz answers stay in your browser tab and are used to find a match. When AI matching
   is on, the answers (not your name) are sent to Claude to choose the match.
-- All 30 student profiles in version 0.5 are sample data, not real people.
+- For the practice tasks only the subject and whether you are in years 1-2 or 3-5 are sent
+  to Claude.
+- All 38 student profiles in version 0.5 are sample data, not real people.
 - A cookie in your browser stores your plan and how many sessions you requested this month.
   It is needed for the plans to work and is not used for advertising.
 - BrainBae never shares contact details or personal information about students.
@@ -239,7 +255,7 @@ A: A shared language is required, and someone must be strong in a subject you ne
 adding another language or subject in the quiz.
 
 Q: My subject is not on the list. Can I still use BrainBae?
-A: Not in version 0.5. You can only choose from the fourteen subjects in the quiz.
+A: Not in version 0.5. You can only choose from the sixteen subjects in the quiz.
 
 Q: How do I send a session request?
 A: After your match, pick a subject, a date (today up to 60 days ahead) and one to three
@@ -252,14 +268,19 @@ Q: What happens after I send a request?
 A: It is saved with the status "pending" and added to the team's Google Sheet. In version
 0.5 the partner is not notified automatically yet.
 
+Q: Can I practise before the session?
+A: Yes. After you send a request you get a key idea and three short tasks with hints for your
+subject. If no partner fits your answers, the match screen shows them too.
+
 Q: Can I see my requests?
 A: Yes, the Requests page lists all requests and how many are pending, confirmed or
 declined.
 
 Q: Does BrainBae use AI?
-A: Yes, in two places when it is switched on: Claude can choose your match from the best
-candidates and explain why, and Claude answers questions here in Ask BrainBae. The footer
-shows whether AI matching is on; without AI the matching rules decide.
+A: Yes, in three places when it is switched on: Claude can choose your match from the best
+candidates and explain why, Claude writes the practice tasks, and Claude answers questions
+here in Ask BrainBae. The footer shows whether AI matching is on; without AI the matching
+rules decide and the practice tasks are ready-made.
 
 Q: Can BrainBae or this assistant do my homework?
 A: No. BrainBae connects you with a student who can explain the topic. The assistant only
@@ -272,7 +293,7 @@ Q: Can I get another student's contact details?
 A: No. BrainBae never shares contact details or personal information about students.
 
 Q: Are the students in BrainBae real?
-A: Not yet. Version 0.5 uses 30 sample profiles to show how matching works.
+A: Not yet. Version 0.5 uses 38 sample profiles to show how matching works.
 
 Q: Who made BrainBae?
 A: A team of six students at Kozminski University, as a project for a generative AI course.

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import plans
 from app import MAX_DAYS_AHEAD, app
-from data_store import load_requests, load_students, partner_history
+from data_store import load_practice, load_requests, load_students, partner_history
 from matcher import IN_DEMAND_REQUESTS
 from options import FIELDS, TIME_SLOTS, YEARS
 
@@ -63,6 +63,7 @@ def next_request_number():
 def demo_data():
     return {
         "students": load_students(),
+        "practice": load_practice(),
         "history": partner_history(),
         "nextRequestNumber": next_request_number(),
         "timeSlots": TIME_SLOTS,

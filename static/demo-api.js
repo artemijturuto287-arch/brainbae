@@ -4,6 +4,7 @@
 //   /api/subscribe, /api/cancel -> plans.py (the plan is kept in localStorage)
 //   /api/match    -> matcher.py (rule-based part)
 //   /api/request  -> app.py api_request (checks + new request record)
+//   /api/practice -> the ready-made tasks of data/practice.json
 // Requests sent here are kept in this browser (localStorage) and shown on the
 // Requests page; nothing is sent to Make or Google Sheets.
 
@@ -237,6 +238,9 @@
       const blocked = planError(body);
       if (blocked) return { ok: false, data: { error: blocked, upgrade: true } };
       return { ok: true, data: { match: findMatch(body, body.exclude || []) } };
+    }
+    if (url === "/api/practice") {
+      return { ok: true, data: { practice: { subject: body.subject, source: "ready", ...D.practice[body.subject] } } };
     }
     if (url === "/api/subscribe") return subscribe(body.term);
     if (url === "/api/cancel") return cancelPlan();

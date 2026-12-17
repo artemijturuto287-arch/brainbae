@@ -67,6 +67,13 @@ async function loadMatch() {
     if (!ok && data.upgrade) return empty("This session length needs Pro", data.error, true);
     if (!ok) return empty("Something is missing", data.error || "Please check your answers.");
     if (!data.match) {
+      const me = BB.get(BB.ME);
+      showPractice({
+        subject: quiz.need_help[0],
+        year: me ? me.year : null,
+        title: `Practise on your own: ${quiz.need_help[0]}`,
+        intro: "You can do these three tasks without a partner.",
+      });
       return empty(
         shown.length ? "No more matches right now" : "No match yet",
         shown.length

@@ -12,6 +12,7 @@ SUBJECTS = [
     "Data Analysis",
     "English",
     "Finance",
+    "French",
     "German",
     "Macroeconomics",
     "Management",
@@ -20,6 +21,7 @@ SUBJECTS = [
     "Microeconomics",
     "Programming in Python",
     "Statistics",
+    "Web Development",
 ]
 
 TIMES = ["Mornings", "Afternoons", "Evenings", "Weekends"]

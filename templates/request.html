@@ -3,6 +3,7 @@
 
 {% block content %}
 <div class="request-layout">
+  <div class="request-main">
   <form id="request-form" class="card request-card" novalidate>
     <h1 class="page-title" id="title">Request a session</h1>
 
@@ -70,6 +71,9 @@
       <a class="btn btn-outline" href="{{ url_for('quiz_page') }}">Find another study buddy</a>
     </div>
   </section>
+  {% include "_practice.html" %}
+
+  </div>
 
   <aside class="card side-panel" id="partner-panel">
     <h2>Your study buddy</h2>
@@ -84,5 +88,6 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='practice.js') }}"></script>
 <script src="{{ url_for('static', filename='request.js') }}"></script>
 {% endblock %}

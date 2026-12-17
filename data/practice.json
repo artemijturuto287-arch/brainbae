@@ -1,0 +1,322 @@
+{
+  "Accounting": {
+    "idea": "Every transaction changes at least two accounts, and the accounting equation always stays in balance: Assets = Liabilities + Equity.",
+    "tasks": [
+      {
+        "title": "Find the two accounts",
+        "task": "A company buys a laptop for 4,000 PLN and pays in cash. Which two accounts change? Does the total of the assets change?",
+        "hint": "Both accounts are assets: one goes up and the other goes down."
+      },
+      {
+        "title": "Write the entry",
+        "task": "A café sells coffee for 300 PLN in cash (ignore VAT). Write the journal entry: what do you debit and what do you credit?",
+        "hint": "Cash is an asset, so it grows on the debit side. Revenue grows on the other side."
+      },
+      {
+        "title": "When is it revenue?",
+        "task": "You finish a job for a client in December and send an invoice for 2,000 PLN. The client pays in January. In which month do you record the revenue under accrual accounting, and why?",
+        "hint": "Think about when the work was done, not when the money arrived."
+      }
+    ]
+  },
+  "Academic Writing": {
+    "idea": "A good paragraph makes one point: a topic sentence, evidence, your explanation of the evidence, and a link to your main argument.",
+    "tasks": [
+      {
+        "title": "Topic sentence",
+        "task": "Write one topic sentence for a paragraph arguing that studying in pairs helps first-year students.",
+        "hint": "Make one clear claim. The evidence comes in the next sentence, not in this one."
+      },
+      {
+        "title": "Make it academic",
+        "task": "Rewrite this sentence in an academic style: \"Lots of people think exams are really bad for students.\"",
+        "hint": "Which words are vague? Say who thinks so, and what exactly exams do."
+      },
+      {
+        "title": "Paraphrase",
+        "task": "Take one sentence from a text you are reading now. Close the text, write the idea in your own words and add a citation.",
+        "hint": "Change the structure of the sentence, not only single words. A paraphrase still needs a source."
+      }
+    ]
+  },
+  "Business Law": {
+    "idea": "A contract needs an offer and an acceptance that matches it. If the answer changes the terms, it is usually a new offer, not an acceptance.",
+    "tasks": [
+      {
+        "title": "Offer or invitation?",
+        "task": "A shop window shows a jacket with a price tag. In the law you study, is this an offer or only an invitation to make one? Find the rule.",
+        "hint": "Countries differ. Compare Article 543 of the Polish Civil Code with the English \"invitation to treat\"."
+      },
+      {
+        "title": "Is there a contract?",
+        "task": "A seller offers a laptop for 2,000 PLN. The buyer answers: \"Yes, for 1,800 PLN.\" Do they have a contract? Explain in two sentences.",
+        "hint": "Does the answer accept the same terms, or does it change them?"
+      },
+      {
+        "title": "Choose a business form",
+        "task": "Two friends open a small online shop. They want to protect their private savings if the business fails. Compare a general partnership with a limited liability company.",
+        "hint": "Ask who pays the debts when the business cannot pay them."
+      }
+    ]
+  },
+  "Data Analysis": {
+    "idea": "Before you analyse data, look at it: what does one row stand for, what is missing, and which values are impossible?",
+    "tasks": [
+      {
+        "title": "Mean or median?",
+        "task": "Five monthly salaries: 4,000, 4,200, 4,500, 4,800 and 20,000 PLN. Work out the mean and the median. Which one describes a typical person better?",
+        "hint": "One value is far from the others. Which of the two results does it pull up?"
+      },
+      {
+        "title": "Clean the column",
+        "task": "A column \"age\" contains 21, 22, -1, 199 and one empty cell. What would you do with each problem value, and what would you note down about it?",
+        "hint": "Don't guess the true value. Decide what to mark as missing, and treat all rows the same way."
+      },
+      {
+        "title": "Choose a chart",
+        "task": "You have the monthly sales of three shops for one year. Which chart shows the trends best? Which chart would be a bad choice, and why?",
+        "hint": "Time usually goes on the horizontal axis."
+      }
+    ]
+  },
+  "English": {
+    "idea": "Use the past simple for a finished time (yesterday, in 2024). Use the present perfect when the time is not finished or not mentioned.",
+    "tasks": [
+      {
+        "title": "Choose the tense",
+        "task": "Complete the sentences: \"I ___ (finish) the report yesterday.\" and \"I ___ (not finish) the report yet.\"",
+        "hint": "Look at the words \"yesterday\" and \"yet\"."
+      },
+      {
+        "title": "Write it politely",
+        "task": "Rewrite this for an email to a lecturer: \"Send me the slides.\"",
+        "hint": "You can start with \"Could you\" or \"I would be grateful if\"."
+      },
+      {
+        "title": "Talk for one minute",
+        "task": "Explain your field of study to someone who knows nothing about it. Record yourself for one minute and note two words you were missing.",
+        "hint": "Plan three sentences: what it is, why it matters, one example."
+      }
+    ]
+  },
+  "Finance": {
+    "idea": "Money today is worth more than the same amount later, because you can invest it. Present value = future value / (1 + r)^n.",
+    "tasks": [
+      {
+        "title": "Let it grow",
+        "task": "You invest 1,000 PLN at 5% a year, with interest added once a year. How much do you have after two years?",
+        "hint": "Multiply by 1.05 once for each year."
+      },
+      {
+        "title": "What is it worth today?",
+        "task": "Someone will pay you 1,210 PLN in two years. What is this worth today if you could earn 10% a year?",
+        "hint": "Go backwards: divide by 1.10 once for each year."
+      },
+      {
+        "title": "Is the project worth it?",
+        "task": "A project costs 5,000 PLN today. It pays 3,000 PLN after one year and 3,000 PLN after two years. Is it worth doing at a rate of 10%?",
+        "hint": "Bring each payment back to today, add them up and compare the sum with the cost."
+      }
+    ]
+  },
+  "French": {
+    "idea": "Every French noun is masculine or feminine, and the article and the adjective follow the noun: un petit jardin, une petite maison.",
+    "tasks": [
+      {
+        "title": "Le, la or l'?",
+        "task": "Add the article: ___ livre, ___ maison, ___ école.",
+        "hint": "One of these words starts with a vowel."
+      },
+      {
+        "title": "Talk about yesterday",
+        "task": "Put these sentences into the passé composé: \"Je mange une pomme.\" and \"Elle va au cinéma.\"",
+        "hint": "One verb uses avoir and the other uses être. With être, the participle agrees with the subject."
+      },
+      {
+        "title": "Introduce yourself",
+        "task": "Write four sentences in French: your name, what you study, where you live and one thing you like. Then say them aloud.",
+        "hint": "You can start with Je m'appelle, J'étudie, J'habite à and J'aime."
+      }
+    ]
+  },
+  "German": {
+    "idea": "In a German main clause the verb stands in second place, whatever comes first: Heute lerne ich Deutsch.",
+    "tasks": [
+      {
+        "title": "Change the order",
+        "task": "Start this sentence with \"Morgen\": \"Ich gehe morgen ins Kino.\"",
+        "hint": "The verb stays in second place, so the subject has to move."
+      },
+      {
+        "title": "Der, die or das?",
+        "task": "Add the article: ___ Tisch, ___ Lampe, ___ Buch.",
+        "hint": "There is one of each."
+      },
+      {
+        "title": "Give a reason",
+        "task": "Join the sentences with \"weil\": \"Ich lerne Deutsch. Ich möchte in Wien arbeiten.\"",
+        "hint": "After \"weil\" the conjugated verb goes to the end."
+      }
+    ]
+  },
+  "Macroeconomics": {
+    "idea": "GDP counts the final goods and services produced in a country in one period. Parts that go into other products are not counted twice.",
+    "tasks": [
+      {
+        "title": "What counts?",
+        "task": "Which of these are part of this year's GDP: a car built and sold this year, a second-hand bike, the flour a bakery buys, a haircut?",
+        "hint": "Ask two questions about each: was it produced this year, and is it a final product?"
+      },
+      {
+        "title": "Real or nominal?",
+        "task": "Nominal GDP grew by 7% and prices rose by 5%. About how much did real GDP grow?",
+        "hint": "Take the rise in prices out of the growth. Subtracting gives a good approximation."
+      },
+      {
+        "title": "Follow the chain",
+        "task": "A central bank raises its interest rate to lower inflation. Write down the chain of effects, step by step.",
+        "hint": "Start with the cost of loans, go on to spending and finish with prices."
+      }
+    ]
+  },
+  "Management": {
+    "idea": "A goal is useful when you can tell whether you reached it: say what, how much and by when.",
+    "tasks": [
+      {
+        "title": "Make it measurable",
+        "task": "Turn \"We want happier customers\" into a goal that you can check in three months.",
+        "hint": "Choose one number you can measure today and again in three months."
+      },
+      {
+        "title": "Quick SWOT",
+        "task": "Choose a café near your university. Write down one strength, one weakness, one opportunity and one threat.",
+        "hint": "Strengths and weaknesses are inside the business. Opportunities and threats come from outside."
+      },
+      {
+        "title": "Plan a week",
+        "task": "Four students have one week to prepare a presentation. List the tasks, give each task one owner and put them in order.",
+        "hint": "Start from the last day and go backwards. Which tasks have to wait for another one?"
+      }
+    ]
+  },
+  "Marketing": {
+    "idea": "Good marketing starts with one clear group of customers and one reason why they should choose you.",
+    "tasks": [
+      {
+        "title": "Meet the customer",
+        "task": "Describe the main customer of a campus bike-rental service in three sentences: who they are, what they need and what stops them from renting.",
+        "hint": "\"All students\" is too wide. Think of one real person."
+      },
+      {
+        "title": "Write the positioning",
+        "task": "Complete this for a product you like: \"For [who], [product] is the [category] that [benefit], because [proof].\"",
+        "hint": "Keep only one benefit, the one a competitor can't say as easily."
+      },
+      {
+        "title": "Read the numbers",
+        "task": "An ad was shown 10,000 times. 200 people clicked and 10 of them bought something. Work out the click-through rate and the conversion rate.",
+        "hint": "First clicks out of views, then buyers out of clicks."
+      }
+    ]
+  },
+  "Mathematics": {
+    "idea": "The derivative tells you how fast a function changes at a point. The derivative of x^n is n·x^(n-1).",
+    "tasks": [
+      {
+        "title": "Find the derivative",
+        "task": "Find the derivative of f(x) = 3x^2 + 2x - 5 and its value at x = 1.",
+        "hint": "Take the terms one by one. The derivative of a constant is zero."
+      },
+      {
+        "title": "Find the minimum",
+        "task": "Where does f(x) = x^2 - 4x + 7 have its minimum, and what is the value there?",
+        "hint": "At the minimum the derivative is zero."
+      },
+      {
+        "title": "Solve the system",
+        "task": "Solve: 2x + y = 7 and x - y = 2.",
+        "hint": "Add the two equations. One letter disappears."
+      }
+    ]
+  },
+  "Microeconomics": {
+    "idea": "When the price of a good rises, people usually buy less of it. Elasticity tells you how much less, in percent.",
+    "tasks": [
+      {
+        "title": "Find the equilibrium",
+        "task": "Demand is Q = 100 - 2P and supply is Q = 3P. Find the equilibrium price and quantity.",
+        "hint": "In equilibrium the two quantities are equal."
+      },
+      {
+        "title": "Work out the elasticity",
+        "task": "The price of a ticket rises by 10% and sales fall by 5%. What is the price elasticity of demand? Is demand elastic or inelastic?",
+        "hint": "Divide the change in quantity by the change in price. Then compare the size with 1."
+      },
+      {
+        "title": "Shift or move?",
+        "task": "Does the demand curve for coffee shift, or do you move along it? (a) The price of coffee rises. (b) The price of tea rises. (c) People earn more.",
+        "hint": "Only the good's own price moves you along the curve."
+      }
+    ]
+  },
+  "Programming in Python": {
+    "idea": "A loop repeats the same steps for every item in a list. A function gives these steps a name, so you can use them again.",
+    "tasks": [
+      {
+        "title": "Read the code",
+        "task": "What does this program print?\n\ntotal = 0\nfor n in [3, 5, 8]:\n    total = total + n\nprint(total)",
+        "hint": "Write down the value of total after each turn of the loop."
+      },
+      {
+        "title": "Write a loop",
+        "task": "Write a program that prints only the even numbers from 1 to 20.",
+        "hint": "n % 2 gives the remainder when you divide n by 2."
+      },
+      {
+        "title": "Write a function",
+        "task": "Write a function average(numbers) that returns the average of a list. What should it do when the list is empty?",
+        "hint": "sum() and len() do most of the work. Check the length first."
+      }
+    ]
+  },
+  "Statistics": {
+    "idea": "The standard deviation tells you how far the values usually are from the mean. When it is small, the values are close together.",
+    "tasks": [
+      {
+        "title": "Describe the data",
+        "task": "Find the mean, the median and the mode of 2, 3, 3, 5, 12.",
+        "hint": "Put the values in order first. The median is the one in the middle."
+      },
+      {
+        "title": "Compare the spread",
+        "task": "Group A scored 48, 50 and 52 points. Group B scored 20, 50 and 80. Guess which group has the larger standard deviation, then check it.",
+        "hint": "Both groups have the same mean. Look at the distances from it."
+      },
+      {
+        "title": "Read a p-value",
+        "task": "A test gives p = 0.03 and you had chosen a significance level of 0.05. What do you conclude? What does the p-value not tell you?",
+        "hint": "Compare the two numbers. The p-value is not the probability that the null hypothesis is true."
+      }
+    ]
+  },
+  "Web Development": {
+    "idea": "HTML says what is on the page, CSS says how it looks and JavaScript says what it does.",
+    "tasks": [
+      {
+        "title": "Write the HTML",
+        "task": "Write the HTML for a heading, a short paragraph and a link to your university's website.",
+        "hint": "You need three elements: h1, p and a. The address goes into href."
+      },
+      {
+        "title": "Centre a card",
+        "task": "Write CSS for a box with the class card: 300 pixels wide, with some space inside, and centred on the page from left to right.",
+        "hint": "Use width and padding. For the centring, think about auto margins."
+      },
+      {
+        "title": "Make it react",
+        "task": "Add a button that shows how many times it was clicked.",
+        "hint": "Keep the number in a variable, listen for the click event and change textContent."
+      }
+    ]
+  }
+}

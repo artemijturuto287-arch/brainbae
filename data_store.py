@@ -1,8 +1,9 @@
 """Reading and writing BrainBae's data files.
 
-data/students.csv          ~30 sample student profiles (the people we match with)
+data/students.csv          38 sample student profiles (the people we match with)
 data/session_requests.csv  every session request: the team's history (R001-R034)
                            plus the new requests sent from the app
+data/practice.json         ready-made practice tasks, one set per subject
 
 Each file can also be an Excel file with the same name (students.xlsx,
 session_requests.xlsx): if it exists, it is used instead of the CSV.
@@ -10,6 +11,7 @@ A title row above the header (as in our Excel export) is skipped.
 """
 
 import csv
+import json
 import logging
 import re
 import threading
@@ -130,9 +132,19 @@ def public_profile(student):
     }
 
 
+def load_practice():
+    """Ready-made practice: subject -> {"idea", "tasks": [{"title", "task", "hint"}]}."""
+    return json.loads((DATA_DIR / "practice.json").read_text(encoding="utf-8"))
+
+
 # ---------------------------------------------------------------------------
 # Session requests
 # ---------------------------------------------------------------------------
+
+# Keyboard-mash test requests of our own ("Futkfufk", "Hhhhjjh"). They stay in the
+# Google Sheet, but the app does not bring them back from it. New ids continue after R041.
+TEST_REQUESTS = {"R039", "R040"}
+
 
 def load_requests():
     return read_table("session_requests", "request_id")
@@ -199,7 +211,7 @@ def add_missing_requests(sheet_rows):
         added = []
         for r in sheet_rows:
             rid = r.get("request_id", "")
-            if re.fullmatch(r"R\d+", rid) and rid not in known:
+            if re.fullmatch(r"R\d+", rid) and rid not in known and rid not in TEST_REQUESTS:
                 rows.append({c: r.get(c, "") for c in REQUEST_COLUMNS})
                 known.add(rid)
                 added.append(rid)
@@ -233,6 +245,17 @@ def data_checks():
             findings.append(("warn", f"Student {s['id']}: unknown study style '{s['study_style']}'."))
         if not s["can_help"]:
             findings.append(("warn", f"Student {s['id']} ({s['first_name']}) cannot help with any subject."))
+
+    practice = load_practice()
+    no_helper = [x for x in SUBJECTS if not any(x in s["can_help"] for s in students)]
+    no_tasks = [x for x in SUBJECTS if len(practice.get(x, {}).get("tasks", [])) != 3]
+    if no_helper:
+        findings.append(("warn", f"No student can help with: {', '.join(no_helper)}."))
+    if no_tasks:
+        findings.append(("warn", f"No ready-made practice tasks for: {', '.join(no_tasks)}."))
+    if not no_helper and not no_tasks:
+        findings.append(("info", f"All {len(SUBJECTS)} subjects have a student who can help "
+                                 "and ready-made practice tasks."))
 
     requests = load_requests()
     findings.append(("info", f"{len(requests)} session requests in data/session_requests."))

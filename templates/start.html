@@ -57,9 +57,9 @@
       <p>Ask for another match, or pick a date and one to three time slots and send a request.</p>
     </li>
     <li class="card">
-      <span class="step-no">4</span>
-      <h3>Saved automatically</h3>
-      <p>Every request is added as a new row to our Google Sheet by a Make scenario.</p>
+      <span class="step-no ai">4</span>
+      <h3>Get ready</h3>
+      <p>{{ 'The AI writes' if ai_on else 'You get' }} three short practice tasks for your subject, and your request is saved in our Google Sheet by a Make scenario.</p>
     </li>
   </ol>
   <p class="muted small">Blue = {{ 'AI step' if ai_on else 'automatic step' }} · Orange = your decision (as in our process diagram). Video sessions, points and streaks come in the final version.</p>

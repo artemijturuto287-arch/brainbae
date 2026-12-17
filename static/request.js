@@ -125,6 +125,13 @@ el("request-form").addEventListener("submit", async (e) => {
     el("done").hidden = false;
     BB.del(BB.MATCH);
     BB.del(BB.SHOWN);
+    showPractice({
+      subject: r.subject,
+      year: me.year,
+      partner: r.partner_first_name,
+      title: `Get ready: ${r.subject}`,
+      intro: `Try these on your own before you meet. The task you get stuck on is a good place to start with ${r.partner_first_name}.`,
+    });
     el("done").scrollIntoView({ block: "start" });
   } catch (err) {
     box.textContent = err.message || "Could not reach BrainBae. Please try again.";
