@@ -254,6 +254,10 @@ Q: Why does BrainBae find no match for me?
 A: A shared language is required, and someone must be strong in a subject you need. Try
 adding another language or subject in the quiz.
 
+Q: Can I get help with programming?
+A: Yes. There are two subjects for it: Programming in Python and Web Development (HTML, CSS and
+JavaScript). Choose one or both in the quiz.
+
 Q: My subject is not on the list. Can I still use BrainBae?
 A: Not in version 0.5. You can only choose from the sixteen subjects in the quiz.
 
